@@ -1,78 +1,154 @@
 /* ───────────── stamp ───────────── */
-.stamp { width: 11rem; margin: var(--group) 0 0 auto; color: var(--fg); transform: rotate(-8deg); overflow: clip; border-radius: 50%; }   /* clips the spinning svg's rotated bbox now that chapters no longer clip x */
+.stamp { width: 11rem; margin: var(--group) 0 0 auto; color: var(--red); transform: rotate(-8deg); overflow: clip; border-radius: 50%; }   /* clips the spinning svg's rotated bbox now that chapters no longer clip x */
 .stamp__svg { animation: spin 26s linear infinite; }
 .stamp__text { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; fill: currentColor; }
-.stamp__center { font-family: var(--font-serif); font-style: normal; font-weight: 500; font-size: 30px; fill: currentColor; }
+.stamp__center { font-family: var(--font-serif); font-style: italic; font-size: 30px; fill: currentColor; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ───────────── epilogue (reveals from beneath) ───────────── */
 .epilogue {
-  position: relative; min-height: 100svh; background: transparent; color: var(--fg); display: grid; align-items: end;
+  position: relative; min-height: 100svh; background: transparent; color: var(--paper); display: grid; align-items: end;
 }
-.epilogue__inner::before {   /* the rule runs edge to edge, like every chapter's */
-  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-  width: 100vw; max-width: var(--max);
-  border-top: 1px solid var(--line);
-}
-.epilogue__inner { width: 100%; min-height: 100svh; max-width: min(var(--max), var(--page)); margin-inline: auto; padding: clamp(3rem, 7vh, 4.5rem) var(--gutter) var(--group);
+.epilogue__inner { width: 100%; min-height: 100svh; max-width: var(--max); margin-inline: auto; padding: clamp(3rem, 7vh, 4.5rem) var(--gutter) var(--group); border-top: 1px solid var(--line);
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: var(--flow) var(--col); align-content: start;
 }
 .epilogue__inner > .kicker { grid-column: 1 / -1; }
 .epilogue__title { grid-column: 1; }
 .epilogue__mail { grid-column: 1; grid-row: 3; align-self: start; }
-.redpen { grid-column: 2; grid-row: 2 / 4; align-self: end; }
 .epilogue__meta { grid-column: 1 / -1; }
-/* the closer wears the page's display scale, like every other head */
-.epilogue__title { max-width: 16ch; }
+.epilogue__title { max-width: 16ch; font-size: clamp(2.3rem, 5.4vw, 5.6rem); }
 .epilogue__mail {
-  justify-self: start; font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.9rem, 4.6vw, 4.4rem); line-height: 1; letter-spacing: -.02em;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23FFFFFF'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 100% .06em; background-position: 0 92%;
+  justify-self: start; font-family: var(--font-serif); font-size: clamp(2rem, 6.4vw, 6.4rem); line-height: 1; letter-spacing: -.02em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23FF3B30'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 100% .06em; background-position: 0 92%;
   transition: color .3s, background-size .5s var(--ease-out); will-change: transform; display: inline-block;
 }
-.epilogue__mail:hover { color: var(--fg); background-size: 100% .12em; }
-
-.redpen { display: grid; gap: .9rem; max-width: 60rem; }
-.redpen__label { color: var(--muted); }
-.redpen__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; }
-.redpen__input {
-  width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--fg);
-  font: 400 clamp(1.1rem, 1.6vw, 1.5rem)/1.3 var(--font-sans); padding: .5rem 0; border-radius: 0;
-  transition: border-color .3s;
-}
-.redpen__input::placeholder { color: rgba(255,255,255,.35); }
-.redpen__input:focus { outline: none; border-color: var(--fg); }
-.redpen__btn { height: auto; padding: .8rem 0; border-radius: 0; border-bottom: 1px solid var(--line); background: none; color: var(--fg); transition: border-color .25s var(--ease-out); }
-.redpen__btn:hover { border-color: var(--fg); }
-.redpen__btn:active { transform: none; }
-.redpen__out { display: grid; gap: .4rem; min-height: 5.5rem; }
-.redpen__before { color: var(--muted); font-size: 1rem; }
-.redpen__before .strike { transition-duration: .7s; }
-.redpen__after { font-family: var(--font-serif); font-size: clamp(1.8rem, 3.6vw, 3.4rem); line-height: 1; letter-spacing: -.015em; }
-.js .redpen__after { opacity: 0; transform: translateY(.15em) scale(.985); transform-origin: left bottom; transition: opacity .9s var(--ease-out) .5s, transform .9s var(--ease-out) .5s; }
-.js .redpen.is-inked .redpen__after { opacity: 1; transform: none; }
-.redpen__note { color: var(--muted); text-transform: none; letter-spacing: 0; opacity: 0; transition: opacity .6s 1.2s; }
-.redpen.is-inked .redpen__note { opacity: 1; }
+.epilogue__mail:hover { color: var(--red); background-size: 100% .12em; }
 
 .epilogue__inner { will-change: transform, opacity; }
 .epilogue__meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); border-top: 1px solid var(--line); padding-top: var(--s4); align-self: end; margin-top: var(--group); }
 .epilogue__meta .mono { color: var(--muted); line-height: 1.7; }
 .epilogue__meta a { transition: color .25s; }
-.epilogue__meta a:hover { color: var(--fg); }
+.epilogue__meta a:hover { color: var(--paper); }
 .epilogue__disclaimer { text-transform: none; letter-spacing: 0; opacity: .7; }
+
+/* Footer close — a clear contact moment, a contained tool, then the signature. */
+.epilogue { min-height: auto; align-items: start; overflow-x: clip; background: #000000; border-top: 1px solid var(--line); }
+.epilogue__inner {
+  min-height: auto; padding: clamp(4rem, 9vw, 8rem) var(--gutter) 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto auto;
+  grid-template-areas: "kicker" "title" "email" "top" "meta" "signature";
+  gap: clamp(1.2rem, 2.5vw, 2rem) clamp(2rem, 6vw, 6rem);
+}
+.epilogue__inner > .kicker { grid-area: kicker; color: var(--red); }
+.epilogue__title { grid-area: title; max-width: 13ch; margin: 0; font-size: clamp(2.7rem, 6vw, 6rem); }
+.epilogue__mail { grid-area: email; align-self: start; font-size: clamp(1.7rem, 3.4vw, 3.5rem); }
+.epilogue__top { grid-area: top; justify-self: end; margin: .5rem 0 0; }
+.epilogue__meta { grid-area: meta; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem); margin-top: 1rem; }
+.epilogue__meta > div { display: grid; align-content: start; gap: .25rem; }
+.epilogue__meta .mono { font-size: .66rem; }
+
+/* KANASE — measurement-board footer mark; bold site typography, drawn as an outline. */
+.signature-mark { display: block; grid-area: signature; width: 100vw; max-width: 100vw; height: auto; margin: clamp(1rem, 2vw, 1.8rem) 0 0 calc(50% - 50vw); overflow: hidden; background: #000000 !important; }
+.signature-mark__panel { fill: #000000 !important; }
+.signature-mark__ruler path { fill: none; stroke: var(--red); stroke-width: 1.2; opacity: .75; stroke-dasharray: 3000; stroke-dashoffset: 3000; }
+.signature-mark.is-in .signature-mark__ruler path { animation: ruler-draw .35s ease-out 0s 1 both; }
+.signature-mark__caption { fill: var(--red); font: 500 11px var(--font-mono); letter-spacing: .16em; opacity: 0; }
+.signature-mark.is-in .signature-mark__caption { animation: footer-detail-in .35s ease .12s 1 both; }
+.signature-mark__word {
+  font-family: var(--font-sans); font-size: 320px; font-weight: 700; letter-spacing: .025em;
+  fill: var(--red); stroke: var(--red); stroke-width: 2.2; stroke-linejoin: round;
+}
+.signature-mark__word > tspan { fill-opacity: 0; stroke-dasharray: 4000; stroke-dashoffset: 4000; }
+.signature-mark.is-in .signature-mark__word > tspan {
+  animation: kanase-outline .7s cubic-bezier(.16, 1, .3, 1) var(--letter-delay) 1 both,
+             kanase-fill .45s ease calc(var(--letter-delay) + .85s) 1 both;
+}
+.signature-mark__word > tspan:nth-child(1) { --letter-delay: .3s; }
+.signature-mark__word > tspan:nth-child(2) { --letter-delay: .38s; }
+.signature-mark__word > tspan:nth-child(3) { --letter-delay: .46s; }
+.signature-mark__word > tspan:nth-child(4) { --letter-delay: .54s; }
+.signature-mark__word > tspan:nth-child(5) { --letter-delay: .62s; }
+.signature-mark__word > tspan:nth-child(6) { --letter-delay: .7s; }
+.signature-mark__glitch {
+  font-family: var(--font-sans); font-size: 320px; font-weight: 700; letter-spacing: .025em;
+  fill: #F4EFE6; stroke: none; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center;
+}
+.signature-mark.is-in .signature-mark__glitch {
+  animation: kanase-glitch .72s steps(1, end) 1.8s 1 both;
+  filter: drop-shadow(4px 0 rgba(255,30,30,.72)) drop-shadow(-4px 0 rgba(0,220,255,.68));
+}
+.signature-mark__glitch tspan { display: inline-block; transform-box: fill-box; transform-origin: center; }
+.signature-mark.is-in .signature-mark__glitch tspan { animation: kanase-letter-jitter .34s steps(2, end) 1.8s 2 both; }
+.signature-mark__glitch tspan:nth-child(2) { animation-delay: 1.84s; }
+.signature-mark__glitch tspan:nth-child(3) { animation-delay: 1.88s; }
+.signature-mark__glitch tspan:nth-child(4) { animation-delay: 1.82s; }
+.signature-mark__glitch tspan:nth-child(5) { animation-delay: 1.86s; }
+.signature-mark__glitch tspan:nth-child(6) { animation-delay: 1.9s; }
+@keyframes kanase-outline { to { stroke-dashoffset: 0; } }
+@keyframes kanase-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+@keyframes kanase-letter-jitter {
+  0%, 100% { transform: translate(0,0) skewX(0); }
+  25% { transform: translate(-8px,-2px) skewX(-2deg); }
+  50% { transform: translate(7px,1px) skewX(2deg); }
+  75% { transform: translate(-3px,2px) skewX(-1deg); }
+}
+@keyframes kanase-glitch {
+  0%, 7%, 24%, 42%, 100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 0 0); }
+  8% { opacity: 1; transform: translateX(-12px) skewX(-2deg); clip-path: inset(12% 0 72% 0); }
+  12% { opacity: .92; transform: translateX(9px); clip-path: inset(46% 0 38% 0); }
+  15% { opacity: 0; transform: translateX(0); }
+  25% { opacity: .95; transform: translateX(10px) skewX(2deg); clip-path: inset(71% 0 12% 0); }
+  30% { opacity: .9; transform: translateX(-7px); clip-path: inset(29% 0 54% 0); }
+  34% { opacity: 0; transform: translateX(0); }
+  43% { opacity: .82; transform: translateX(-5px); clip-path: inset(53% 0 31% 0); }
+  47% { opacity: 0; transform: translateX(0); }
+}
+.signature-mark__tick { stroke: var(--red); stroke-width: .7; opacity: .58; --tick-opacity: .58; }
+.signature-mark__tick--major { stroke-width: 1.2; opacity: .95; --tick-opacity: .95; }
+.signature-mark__measure { fill: var(--red); font: 11px var(--font-mono); opacity: .82; }
+.signature-mark__ticks, .signature-mark__numbers { clip-path: inset(0 100% 0 0); }
+.signature-mark.is-in .signature-mark__ticks { animation: ruler-reveal .65s ease-out 2.35s 1 both; }
+.signature-mark.is-in .signature-mark__numbers { animation: ruler-reveal .45s ease-out 2.5s 1 both; }
+.signature-mark.is-in .signature-mark__tick { animation: tick-in .35s ease-out 2.35s 1 both; }
+.signature-mark.is-in .signature-mark__tick:nth-child(2n) { animation-delay: 2.4s; }
+.signature-mark.is-in .signature-mark__tick:nth-child(3n) { animation-delay: 2.45s; }
+.signature-mark.is-in .signature-mark__measure { opacity: 0; animation: footer-detail-in .3s ease 2.55s 1 both; }
+@keyframes ruler-draw { to { stroke-dashoffset: 0; } }
+@keyframes ruler-reveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes tick-in { from { opacity: 0; } to { opacity: var(--tick-opacity, .58); } }
+@keyframes footer-detail-in { to { opacity: 1; } }
+html.footer-seen .hud__chapter, html.footer-seen .hud__progress { animation: footer-label-in .45s ease 2.4s 1 both; }
+@keyframes footer-label-in { from { opacity: 0; } to { opacity: 1; } }
+html.no-js .signature-mark__word > tspan, html.reveal-all .signature-mark__word > tspan { stroke-dashoffset: 0; fill-opacity: 1; }
+html.no-js .signature-mark__glitch, html.reveal-all .signature-mark__glitch { display: none; }
+html.no-js .signature-mark__ruler path, html.reveal-all .signature-mark__ruler path { stroke-dashoffset: 0; }
+html.no-js .signature-mark__caption, html.reveal-all .signature-mark__caption { opacity: .95; }
+html.no-js .signature-mark__ticks, html.reveal-all .signature-mark__ticks,
+html.no-js .signature-mark__numbers, html.reveal-all .signature-mark__numbers { clip-path: none; }
+@media (prefers-reduced-motion: reduce) {
+  .signature-mark__word > tspan { animation: none !important; stroke-dashoffset: 0; fill-opacity: 1; }
+  .signature-mark__glitch { display: none; }
+  .signature-mark__ruler path { animation: none !important; stroke-dashoffset: 0; }
+  .signature-mark__caption, .signature-mark__measure { animation: none !important; opacity: .95; }
+  .signature-mark__ticks, .signature-mark__numbers { animation: none !important; clip-path: none; }
+  .signature-mark__tick { animation: none !important; }
+  html.footer-seen .hud__chapter, html.footer-seen .hud__progress { animation: none !important; opacity: 1; }
+}
 
 /* ───────────── decor ───────────── */
 
 .cursor, .cursor-ring { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1000; display: none; will-change: transform; }
 html.has-cursor .cursor, html.has-cursor .cursor-ring { display: block; }
-.cursor { width: 7px; height: 7px; border-radius: 50%; background: var(--fg); transform: translate(-50%, -50%); }
+.cursor { width: 7px; height: 7px; border-radius: 50%; background: var(--red); transform: translate(-50%, -50%); }
 .cursor-ring {
   width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(var(--fg-rgb), .55);
   transform: translate(-50%, -50%); transition: background-color .3s, border-color .3s, opacity .3s;   /* size = scale, written by the loop */
-  display: grid; place-items: center; color: var(--ink); font-family: var(--font-mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+  display: grid; place-items: center; color: var(--white); font-family: var(--font-mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
 }
 .cursor-ring span { opacity: 0; transition: opacity .2s; }
-.cursor-ring.has-label { width: auto; height: auto; padding: .55rem .85rem; background: var(--white); border-color: var(--white); }
+.cursor-ring.has-label { width: auto; height: auto; padding: .55rem .85rem; background: var(--red); border-color: var(--red); }
 .cursor-ring.has-label span { opacity: 1; }
 html.is-hidden-cursor .cursor, html.is-hidden-cursor .cursor-ring { opacity: 0; }
-html.index-open .cursor-ring { border-color: rgba(0,0,0,.5); }
+html.index-open .cursor-ring { border-color: rgba(255,255,255,.6); }
 

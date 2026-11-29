@@ -78,12 +78,16 @@
   const loop = { fns: new Set(), add(fn) { this.fns.add(fn); }, remove(fn) { this.fns.delete(fn); } };
   const scroll = { y: scrollY, smooth: scrollY, velocity: 0, energy: 0, progress: 0, max: 1, vh: innerHeight, vw: innerWidth };
 
+  // Lenis is optional and shares this page loop; if it is missing or motion is reduced,
+  // native scrolling stays fully functional with no extra RAF.
+  const createLenis = () => (!reduce && typeof window.Lenis === 'function')
+    ? new window.Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true, syncTouch: false, anchors: true, stopInertiaOnNavigate: true })
+    : null;
+  let lenis = createLenis();
+
   /* document offsets are measured once per layout change, never per frame → the loop performs no layout reads */
   const docTop = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
   const themed = $$('[data-theme][data-chapter]').map((el) => ({ el, top: 0, bottom: 0 }));
-  const homeLinks = $$('[data-home-link]').map((a) => ({ a, id: a.getAttribute('href') }));
-  let homeActive = '';
-  const homeSetActive = (id) => { if (id === homeActive) return; homeActive = id; homeLinks.forEach((l) => l.a.classList.toggle('is-active', l.id === '#' + id)); };
   const nums = $$('.chapter__num').map((el) => ({ el, top: 0, h: 0, last: NaN }));
   const depths = $$('[data-depth]').map((el) => ({ el, top: 0, h: 0, last: NaN, extra: '' }));   // data-depth may carry a resting transform (the index card's tilt) — read in measure()
   const mainEl = $('[data-main]');
@@ -136,8 +140,8 @@
     const mid = y + vh * 0.5;
     let active = null;
     for (const s of themed) if (s.top <= mid && s.bottom > mid) active = s.el;
-    if (active) { setTheme(active.dataset.theme); setChapter(active.dataset.chapter); homeSetActive(active.id || ''); }
-    else if (mainEl && mainBottom <= mid) { setTheme('ink'); setChapter('Epilogue'); homeSetActive('epilogue'); }
+    if (active) { setTheme(active.dataset.theme); setChapter(active.dataset.chapter); }
+    else if (mainEl && mainBottom <= mid) { setTheme('ink'); setChapter('Epilogue'); }
     if (swapping && performance.now() - swapAt > 1200) { swapping = false; chapterLabel.textContent = currentChapter; hudChapter.classList.remove('is-swapping'); }   // label hidden (no transition ran) → settle it
     // big chapter numerals drift slower than the page (ambient layer)
     if (reduce) return;
@@ -211,6 +215,7 @@
   function frame(now) {
     let dt = (now - last) / 1000; last = now;
     if (dt > 0.05) dt = 0.05; if (dt < 0.001) dt = 0.001;      // a hidden tab resumes without a jump
+    lenis?.raf(now);                                              // Lenis shares the one existing animation frame
     // READ (no layout reads: scrollY only)
     const y = scrollY;
     const v = (y - scroll.y) / dt;
@@ -237,7 +242,10 @@
     els.forEach((el) => io.observe(el));
   };
   const isIn = (el) => el.classList.add('is-in');
-  once($$('[data-reveal]'), isIn);
+  once($$('[data-reveal]'), (el) => {
+    isIn(el);
+    if (el.matches('.signature-mark')) html.classList.add('footer-seen');
+  });
   once($$('[data-split]'), isIn, { rootMargin: '0px 0px -18% 0px', threshold: 0.1 });
   once($$('[data-depth]'), isIn, { threshold: 0.2 });          // a state hook only (the index card's circle draws on it); the pose comes from the loop
 
@@ -327,7 +335,7 @@
   }
 
   /* ───────────── index overlay ───────────── */
-  const index = $('[data-index]'), indexBtns = $$('[data-index-toggle]'), indexLabel = $('[data-index-label]');
+  const index = $('[data-index]'), indexBtn = $('[data-index-toggle]'), indexLabel = $('[data-index-label]');
   $$('.index__list li').forEach((li, i) => li.style.setProperty('--i', i));
   let indexOpen = false;
   function toggleIndex(force) {
@@ -335,21 +343,20 @@
     index.classList.toggle('is-open', indexOpen);
     index.setAttribute('aria-hidden', String(!indexOpen));
     html.classList.toggle('index-open', indexOpen);
-    indexBtns.forEach((b) => b.setAttribute('aria-expanded', String(indexOpen)));
+    indexBtn.setAttribute('aria-expanded', String(indexOpen));
     indexLabel.textContent = indexOpen ? 'Close' : 'Index';
     html.style.overflow = indexOpen ? 'hidden' : '';
     if (indexOpen && reduce) $('[data-index-link]')?.focus({ preventScroll: true });
   }
-  if (index && indexBtns.length) {
-    indexBtns.forEach((b) => b.addEventListener('click', () => toggleIndex()));
+  if (index && indexBtn) {
+    indexBtn.addEventListener('click', () => toggleIndex());
     index.addEventListener('transitionend', (e) => { if (e.target === index && e.propertyName === 'transform' && indexOpen) $('[data-index-link]')?.focus({ preventScroll: true }); });   // focus once the panel has arrived
     $$('[data-index-link]').forEach((a) => a.addEventListener('click', () => toggleIndex(false)));
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && indexOpen) { toggleIndex(false); indexBtns[0].focus(); } });
-    addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); toggleIndex(); } });   // ⌘K — the sidebar's search chip keeps its promise
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && indexOpen) { toggleIndex(false); indexBtn.focus(); } });
   }
 
   /* ───────────── in-page links: native smooth scroll (never hijacked) ───────────── */
-  $$('[data-index-link], [data-home-link], .hud__name, .hud__btn--solid, .services__list a, .stage__links a[href^="#"], [data-stage-more], .orbit-link a:not([data-orbit-open])').forEach((a) => {
+  $$('[data-index-link], .hud__name, .hud__btn--solid, .services__list a, .stage__links a[href^="#"], [data-stage-more], .orbit-link a:not([data-orbit-open])').forEach((a) => {
     a.addEventListener('click', (e) => {
       const id = a.getAttribute('href');
       if (!id || !id.startsWith('#')) return;
@@ -361,87 +368,21 @@
     });
   });
   const top = $('[data-top]');
-  if (top) top.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', '#orbit'); });
+  if (top) top.addEventListener('click', (e) => { e.preventDefault(); if (lenis) lenis.scrollTo(0); else scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', '#orbit'); });
 
   /* ───────────── the red pen (a toy, not a service) ───────────── */
-  const RULES = [
-    ['for the modern consumer', 'for you'], ['for modern consumers', 'for you'], ['for businesses of all sizes', 'for everyone'],
-    ['of all sizes', ''], ['in order to', 'to'], ['state-of-the-art', 'new'], ['cutting-edge', 'new'], ['cutting edge', 'new'],
-    ['best-in-class', 'good'], ['best in class', 'good'], ['world-class', 'good'], ['world class', 'good'], ['next-generation', 'new'], ['next generation', 'new'], ['next-gen', 'new'],
-    ['end-to-end', ''], ['going forward', ''], ['at scale', ''], ['a wide range of', ''], ['the future of', ''], ['one-stop shop', 'place'],
-    ['game-changing', 'new'], ['data-driven', ''], ['ai-powered', ''], ['industry-leading', 'good'], ['mission-critical', 'important'],
-    ['value-added', ''], ['customer-centric', ''], ['user-centric', ''], ['purpose-built', 'built'], ['designed to', 'to'],
-    ['seamlessly', ''], ['seamless', ''], ['synergies', 'teamwork'], ['synergy', 'teamwork'], ['solutions', ''], ['solution', ''],
-    ['innovative', ''], ['innovations', 'ideas'], ['innovation', 'ideas'], ['innovate', 'invent'], ['empowering', 'helping'], ['empowers', 'helps'], ['empower', 'help'],
-    ['leveraging', 'using'], ['leverages', 'uses'], ['leverage', 'use'], ['utilizing', 'using'], ['utilising', 'using'], ['utilize', 'use'], ['utilise', 'use'],
-    ['passionate about', 'good at'], ['passionate', ''], ['passion', 'care'], ['disruptive', 'new'], ['disrupting', 'changing'], ['disrupt', 'change'],
-    ['revolutionary', 'new'], ['revolutionize', 'change'], ['revolutionise', 'change'], ['holistic', 'whole'], ['robust', 'solid'], ['scalable', ''],
-    ['ecosystem', ''], ['journeys', 'ways'], ['journey', 'way'], ['unlocking', 'getting'], ['unlock', 'get'], ['elevating', 'lifting'], ['elevate', 'lift'],
-    ['streamlining', 'simplifying'], ['streamline', 'simplify'], ['optimizing', 'improving'], ['optimising', 'improving'], ['optimize', 'improve'], ['optimise', 'improve'],
-    ['transforming', 'changing'], ['transformative', ''], ['transformation', 'change'], ['transform', 'change'], ['experiences', 'things'], ['experience', ''],
-    ['consumers', 'people'], ['customers', 'people'], ['individuals', 'people'], ['stakeholders', 'people'], ['enterprises', 'companies'], ['organizations', 'companies'], ['organisations', 'companies'],
-    ['dynamic', ''], ['premium', 'good'], ['bespoke', 'custom'], ['tailored', 'custom'], ['comprehensive', 'full'], ['facilitate', 'help'], ['enabling', 'letting'], ['enable', 'let'],
-    ['reimagining', 'rethinking'], ['reimagine', 'rethink'], ['redefining', 'changing'], ['redefine', 'change'], ['agile', 'quick'],
-    ['effortlessly', 'easily'], ['effortless', 'easy'], ['frictionless', 'easy'], ['intuitive', 'simple'], ['powerful', ''], ['truly', ''], ['very', ''], ['really', ''], ['simply', ''],
-  ];
-  const SPECIAL = [
-    ['passion', 'passion is not a flavour.'], ['seamless', 'nothing is seamless. things have seams; that’s how they’re made.'],
-    ['synerg', 'synergy is what people say when they mean “we talked”.'], ['solution', 'nobody has ever wanted a solution. they wanted the problem gone.'],
-    ['journey', 'it’s a checkout, not a journey.'], ['empower', 'you can’t empower anyone with a tagline.'], ['innovat', '“innovative” is a claim. show me the thing.'],
-    ['leverage', '“leverage” is a noun that wandered.'], ['experience', 'everything is an experience. that’s why the word means nothing.'],
-  ];
-  const FALLBACK = ['Say what it does. Then stop.', 'It works. That’s the whole pitch.', 'Cheaper. Faster. Yours.', 'Less of this. More of what you meant.', 'We do the thing. Well.'];
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  function redPen(input) {
-    let s = ' ' + input.trim().replace(/\s+/g, ' ') + ' ', killed = 0;
-    const low = input.toLowerCase();
-    for (const [from, to] of RULES) {
-      const re = new RegExp(`(?<![\\w-])${esc(from)}(?![\\w-])${to === '' ? ',?' : ''}`, 'gi');
-      s = s.replace(re, () => { killed++; return to; });
-    }
-    s = s.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/([,.;:!?]){2,}/g, '$1')
-      .replace(/\b(and|of|for|with|to|the|a|an|our|your|their|that|which|through|by|in|on)\s+\1\b/gi, '$1')
-      .replace(/^[\s,.;:!?-]+|[\s,.;:!?-]+$/g, '')
-      .replace(/\b(a) (?=[aeiou])/gi, 'an ').replace(/\b(an) (?=[^aeiou\s])/gi, 'a ')
-      .replace(/\s+(and|of|for|with|to|the|a|an|our|your|their|that|which|through|by|in|on)$/i, '')
-      .replace(/^(and|of|for|with|to|that|which|through|by)\s+/i, '')
-      .replace(/\b(deliver|provide|offer|create|build|make|ship|delivering|providing|offering|creating|building|making|shipping)\s+(good|new|easy|simple|solid)$/i, '$1 $2 work');
-    const words = s.split(' ').filter(Boolean);
-    const gutted = killed > 0 && (words.length < 3 || killed >= words.length);
-    const fallback = gutted || words.length < 2 || words.every((w) => /^(and|of|for|with|to|the|a|an|our|your|their|we|are|is|it)$/i.test(w));
-    let out = fallback ? FALLBACK[(input.length + killed) % FALLBACK.length] : s.charAt(0).toUpperCase() + s.slice(1);
-    if (!/[.!?]$/.test(out)) out += '.';
-    let note = '';
-    if (killed === 0 && !fallback) note = 'note: clean. either you’re good, or you’re already a client.';
-    else {
-      const sp = SPECIAL.find(([k]) => low.includes(k));
-      const kept = fallback ? 0 : words.length;
-      note = fallback
-        ? `note: ${killed} ${killed === 1 ? 'word' : 'words'} killed. nothing survived, so I wrote you a new one.` + (sp ? ` ${sp[1]}` : '')
-        : `note: ${killed} ${killed === 1 ? 'word' : 'words'} killed, ${kept} kept.` + (sp ? ` ${sp[1]}` : ' that’s the job.');
-    }
-    return { out, note };
-  }
-
-  const form = $('[data-redpen]');
-  if (form) form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const inp = $('#redpen-input', form), before = $('[data-redpen-before]', form), after = $('[data-redpen-after]', form), note = $('[data-redpen-note]', form);
-    const val = inp.value.trim(); if (!val) return;
-    const { out, note: n } = redPen(val);
-    form.classList.remove('is-inked'); before.classList.remove('is-struck');
-    before.textContent = val; after.textContent = out; note.textContent = n;
-    void before.offsetWidth;                                     // commit the un-struck state as the transition start
-    before.classList.add('is-struck'); form.classList.add('is-inked');   // the strike lands now, the line inks .5 s later (CSS delay)
-  });
-
   /* ───────────── boot ───────────── */
   html.classList.add('is-loaded');
   // if the scene never booted (script blocked, threw, reduced motion) the stage's captioned grid must show
   const sceneCheck = () => { const st = $('[data-stage]'); if (st && !st.classList.contains('is-3d')) html.classList.add('no-scene'); };
   if (document.readyState === 'complete') sceneCheck(); else addEventListener('load', sceneCheck);
-  mqReduce.addEventListener('change', (e) => { reduce = e.matches; html.classList.toggle('no-scene', reduce); document.dispatchEvent(new CustomEvent('motion:reduce', { detail: reduce })); });
+  mqReduce.addEventListener('change', (e) => {
+    reduce = e.matches;
+    if (reduce) { lenis?.destroy(); lenis = null; }
+    else if (!lenis) lenis = createLenis();
+    html.classList.toggle('no-scene', reduce);
+    document.dispatchEvent(new CustomEvent('motion:reduce', { detail: reduce }));
+  });
 
   /* the seam motion.js plugs into: one loop, one scroll state, one measurer */
   window.AK = Object.freeze({ loop, scroll, measure: queueMeasure, get reduce() { return reduce; }, finePointer, docTop });
