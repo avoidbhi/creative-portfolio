@@ -6,7 +6,7 @@ html[data-pal] .display, html[data-pal] .stage__title, html[data-pal] .prose--em
 html[data-pal] .card__line, html[data-pal] .brief p, html[data-pal] .edit__after, html[data-pal] .results strong,
 html[data-pal] .phone__hero-text, html[data-pal] .poster__line, html[data-pal] .step__title, html[data-pal] .services__title,
 html[data-pal] .services__arrow, html[data-pal] .manifesto__line em, html[data-pal] .manifesto__line--end,
-html[data-pal] .stamp__center, html[data-pal] .epilogue__mail, html[data-pal] .redpen__after, html[data-pal] .serif-i { font-weight: var(--disp-weight, 400); }
+html[data-pal] .stamp__center, html[data-pal] .epilogue__mail, html[data-pal] .serif-i { font-weight: var(--disp-weight, 400); }
 html[data-pal] .display, html[data-pal] .stage__title, html[data-pal] .epilogue__mail, html[data-pal] .index__title,
 html[data-pal] .step__title, html[data-pal] .services__title, html[data-pal] .card__line, html[data-pal] .poster__line { letter-spacing: var(--disp-ls, -.015em); }
    /* the italic voice stays Instrument Serif in every palette: it is the one face already inlined,

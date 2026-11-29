@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="css/70-epilogue.css">
 <link rel="stylesheet" href="css/80-responsive.css">
 <link rel="stylesheet" href="css/90-palettes.css">
+<link rel="stylesheet" href="css/95-clarity.css">
+<link rel="stylesheet" href="../assets/vendor/lenis.css">
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -72,7 +74,7 @@
   <p class="typepal__note mono">Specimens load from Google Fonts when this panel opens — nothing else on the site ever does. Blocked or offline, the cards fall back to the same category of system face.</p>
 </div>
 <!-- ───────────────────────── INDEX OVERLAY ───────────────────────── -->
-<div class="index" id="index" data-index aria-hidden="true">
+<div class="index" id="index" data-index data-lenis-prevent aria-hidden="true">
   <div class="index__inner">
     <p class="mono index__label">Index — one orbit, eight chapters, one red pen</p>
     <ol class="index__list">
@@ -92,6 +94,15 @@
 </div>
 
 <main data-main>
+<section class="stage-controls" aria-label="Work arrangement controls">
+  <div class="stage__hud mono">
+    <div class="stage__modes" role="group" aria-label="Arrangement">
+      <button class="stage__mode" type="button" data-stage-mode="scatter" aria-pressed="false">Scatter</button>
+      <button class="stage__mode" type="button" data-stage-mode="grid" aria-pressed="false">Grid</button>
+      <button class="stage__mode is-active" type="button" data-stage-mode="orbit" aria-pressed="true">Orbit</button>
+    </div>
+  </div>
+</section>
 
 <!-- ───────────────────────── 00 · THE ORBIT — the whole desk, turning ─────────────────────────
      Andrianjaka Tony's card system (recent.design/i/75uqgzu) as the opening screen: every slide, static, script and
@@ -137,13 +148,6 @@
       <figure class="stage__card" data-stage-card data-card-id="bajaj-wrapped-4" data-k="Bajaj Electricals × Zoo Media · Wrapped series 4/5 · 2025" data-href="#ch7"><img src="../assets/work/bajaj-wrapped-4.jpg" alt="Bajaj Wrapped 2025 post: 1526 minutes of mastering the art of cooking" width="720" height="900" loading="lazy" decoding="async" draggable="false"><figcaption class="mono">Wrapped 2025 — “1526 minutes of mastering the art of cooking.”</figcaption></figure>
       <figure class="stage__card" data-stage-card data-card-id="luna-01" data-k="Luna by Khush · Founder‑led brand story email · 2025" data-href="#side"><img src="../assets/work/plates/luna-01.webp" alt="Luna by Khush founder email: Ignited by a glow from within, with the founder at her stall." width="760" height="950" loading="lazy" decoding="async" draggable="false"><figcaption class="mono">“Ignited by a glow from within.”</figcaption></figure>
       <figure class="stage__card" data-stage-card data-card-id="bajaj-wrapped-5" data-k="Bajaj Electricals × Zoo Media · Wrapped series 5/5 · 2025" data-href="#ch7"><img src="../assets/work/bajaj-wrapped-5.jpg" alt="Bajaj Wrapped 2025 post: Your top products in 2025 — Pentacle Digi water heater, Splendora iron, ICX 190 FS induction" width="720" height="900" loading="lazy" decoding="async" draggable="false"><figcaption class="mono">Wrapped 2025 — “Your top products in 2025.”</figcaption></figure>
-    </div>
-  </div>
-  <div class="stage__hud mono">
-    <div class="stage__modes" role="group" aria-label="Arrangement">
-      <button class="stage__mode" type="button" data-stage-mode="scatter" aria-pressed="false">Scatter</button>
-      <button class="stage__mode" type="button" data-stage-mode="grid" aria-pressed="false">Grid</button>
-      <button class="stage__mode is-active" type="button" data-stage-mode="orbit" aria-pressed="true">Orbit</button>
     </div>
   </div>
   <div class="stage__foot mono">
@@ -514,18 +518,7 @@
     <h2 class="display epilogue__title">Got a brief? <em>Good.</em> I’ll go read the comments.</h2>
     <a class="epilogue__mail" href="mailto:abhi.insider@gmail.com" data-magnet data-cursor="write">abhi.insider@gmail.com</a>
 
-    <form class="redpen" data-redpen autocomplete="off">
-      <label class="mono redpen__label" for="redpen-input">The red pen — paste your tagline. A toy, not a service.</label>
-      <div class="redpen__row">
-        <input class="redpen__input" id="redpen-input" type="text" maxlength="140" placeholder="e.g. Empowering seamless solutions for tomorrow" required>
-        <button class="redpen__btn" type="submit"><span class="mono">Edit it</span></button>
-      </div>
-      <div class="redpen__out" aria-live="polite">
-        <p class="redpen__before"><span class="strike" data-redpen-before></span></p>
-        <p class="redpen__after" data-redpen-after></p>
-        <p class="redpen__note mono" data-redpen-note></p>
-      </div>
-    </form>
+
 
     <a class="mono epilogue__top" href="#orbit" data-top>↑ Back to the first line</a>
 
@@ -545,8 +538,150 @@
       <div>
         <p class="mono">© 2026 Abhijeet Kanase</p>
         <p class="mono epilogue__disclaimer">Campaign figures as reported by clients &amp; the ICC</p>
+
       </div>
     </div>
+        <svg class="signature-mark" data-reveal viewBox="0 0 1440 430" role="img" aria-label="Kanase, a bold outlined wordmark with measurement marks">
+          <rect class="signature-mark__panel" width="1440" height="430" fill="#000000" style="fill:#000000 !important" />
+          <g class="signature-mark__ruler">
+            <path d="M100 48 H1340 M100 39 V57 M1340 39 V57 M84 100 V330 M75 100 H93 M75 330 H93 M100 350 H1340" />
+          </g>
+          <text class="signature-mark__caption" x="720" y="53" text-anchor="middle">ONE GOOD LINE · MANY WAYS TO SAY IT</text>
+          <text class="signature-mark__word" x="720" y="330" text-anchor="middle"><tspan>K</tspan><tspan>A</tspan><tspan>N</tspan><tspan>A</tspan><tspan>S</tspan><tspan>E</tspan></text>
+          <text class="signature-mark__glitch" x="720" y="330" text-anchor="middle" aria-hidden="true"><tspan>K</tspan><tspan>A</tspan><tspan>N</tspan><tspan>A</tspan><tspan>S</tspan><tspan>E</tspan></text>
+          <g class="signature-mark__ticks">
+            <line class="signature-mark__tick signature-mark__tick--major" x1="100.00" y1="350" x2="100.00" y2="372" />
+            <line class="signature-mark__tick" x1="110.33" y1="350" x2="110.33" y2="356" />
+            <line class="signature-mark__tick" x1="120.67" y1="350" x2="120.67" y2="356" />
+            <line class="signature-mark__tick" x1="131.00" y1="350" x2="131.00" y2="356" />
+            <line class="signature-mark__tick" x1="141.33" y1="350" x2="141.33" y2="356" />
+            <line class="signature-mark__tick" x1="151.67" y1="350" x2="151.67" y2="356" />
+            <line class="signature-mark__tick" x1="162.00" y1="350" x2="162.00" y2="356" />
+            <line class="signature-mark__tick" x1="172.33" y1="350" x2="172.33" y2="356" />
+            <line class="signature-mark__tick" x1="182.67" y1="350" x2="182.67" y2="356" />
+            <line class="signature-mark__tick" x1="193.00" y1="350" x2="193.00" y2="356" />
+            <line class="signature-mark__tick" x1="203.33" y1="350" x2="203.33" y2="364" />
+            <line class="signature-mark__tick" x1="213.67" y1="350" x2="213.67" y2="356" />
+            <line class="signature-mark__tick" x1="224.00" y1="350" x2="224.00" y2="356" />
+            <line class="signature-mark__tick" x1="234.33" y1="350" x2="234.33" y2="356" />
+            <line class="signature-mark__tick" x1="244.67" y1="350" x2="244.67" y2="356" />
+            <line class="signature-mark__tick" x1="255.00" y1="350" x2="255.00" y2="356" />
+            <line class="signature-mark__tick" x1="265.33" y1="350" x2="265.33" y2="356" />
+            <line class="signature-mark__tick" x1="275.67" y1="350" x2="275.67" y2="356" />
+            <line class="signature-mark__tick" x1="286.00" y1="350" x2="286.00" y2="356" />
+            <line class="signature-mark__tick" x1="296.33" y1="350" x2="296.33" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="306.67" y1="350" x2="306.67" y2="372" />
+            <line class="signature-mark__tick" x1="317.00" y1="350" x2="317.00" y2="356" />
+            <line class="signature-mark__tick" x1="327.33" y1="350" x2="327.33" y2="356" />
+            <line class="signature-mark__tick" x1="337.67" y1="350" x2="337.67" y2="356" />
+            <line class="signature-mark__tick" x1="348.00" y1="350" x2="348.00" y2="356" />
+            <line class="signature-mark__tick" x1="358.33" y1="350" x2="358.33" y2="356" />
+            <line class="signature-mark__tick" x1="368.67" y1="350" x2="368.67" y2="356" />
+            <line class="signature-mark__tick" x1="379.00" y1="350" x2="379.00" y2="356" />
+            <line class="signature-mark__tick" x1="389.33" y1="350" x2="389.33" y2="356" />
+            <line class="signature-mark__tick" x1="399.67" y1="350" x2="399.67" y2="356" />
+            <line class="signature-mark__tick" x1="410.00" y1="350" x2="410.00" y2="364" />
+            <line class="signature-mark__tick" x1="420.33" y1="350" x2="420.33" y2="356" />
+            <line class="signature-mark__tick" x1="430.67" y1="350" x2="430.67" y2="356" />
+            <line class="signature-mark__tick" x1="441.00" y1="350" x2="441.00" y2="356" />
+            <line class="signature-mark__tick" x1="451.33" y1="350" x2="451.33" y2="356" />
+            <line class="signature-mark__tick" x1="461.67" y1="350" x2="461.67" y2="356" />
+            <line class="signature-mark__tick" x1="472.00" y1="350" x2="472.00" y2="356" />
+            <line class="signature-mark__tick" x1="482.33" y1="350" x2="482.33" y2="356" />
+            <line class="signature-mark__tick" x1="492.67" y1="350" x2="492.67" y2="356" />
+            <line class="signature-mark__tick" x1="503.00" y1="350" x2="503.00" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="513.33" y1="350" x2="513.33" y2="372" />
+            <line class="signature-mark__tick" x1="523.67" y1="350" x2="523.67" y2="356" />
+            <line class="signature-mark__tick" x1="534.00" y1="350" x2="534.00" y2="356" />
+            <line class="signature-mark__tick" x1="544.33" y1="350" x2="544.33" y2="356" />
+            <line class="signature-mark__tick" x1="554.67" y1="350" x2="554.67" y2="356" />
+            <line class="signature-mark__tick" x1="565.00" y1="350" x2="565.00" y2="356" />
+            <line class="signature-mark__tick" x1="575.33" y1="350" x2="575.33" y2="356" />
+            <line class="signature-mark__tick" x1="585.67" y1="350" x2="585.67" y2="356" />
+            <line class="signature-mark__tick" x1="596.00" y1="350" x2="596.00" y2="356" />
+            <line class="signature-mark__tick" x1="606.33" y1="350" x2="606.33" y2="356" />
+            <line class="signature-mark__tick" x1="616.67" y1="350" x2="616.67" y2="364" />
+            <line class="signature-mark__tick" x1="627.00" y1="350" x2="627.00" y2="356" />
+            <line class="signature-mark__tick" x1="637.33" y1="350" x2="637.33" y2="356" />
+            <line class="signature-mark__tick" x1="647.67" y1="350" x2="647.67" y2="356" />
+            <line class="signature-mark__tick" x1="658.00" y1="350" x2="658.00" y2="356" />
+            <line class="signature-mark__tick" x1="668.33" y1="350" x2="668.33" y2="356" />
+            <line class="signature-mark__tick" x1="678.67" y1="350" x2="678.67" y2="356" />
+            <line class="signature-mark__tick" x1="689.00" y1="350" x2="689.00" y2="356" />
+            <line class="signature-mark__tick" x1="699.33" y1="350" x2="699.33" y2="356" />
+            <line class="signature-mark__tick" x1="709.67" y1="350" x2="709.67" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="720.00" y1="350" x2="720.00" y2="372" />
+            <line class="signature-mark__tick" x1="730.33" y1="350" x2="730.33" y2="356" />
+            <line class="signature-mark__tick" x1="740.67" y1="350" x2="740.67" y2="356" />
+            <line class="signature-mark__tick" x1="751.00" y1="350" x2="751.00" y2="356" />
+            <line class="signature-mark__tick" x1="761.33" y1="350" x2="761.33" y2="356" />
+            <line class="signature-mark__tick" x1="771.67" y1="350" x2="771.67" y2="356" />
+            <line class="signature-mark__tick" x1="782.00" y1="350" x2="782.00" y2="356" />
+            <line class="signature-mark__tick" x1="792.33" y1="350" x2="792.33" y2="356" />
+            <line class="signature-mark__tick" x1="802.67" y1="350" x2="802.67" y2="356" />
+            <line class="signature-mark__tick" x1="813.00" y1="350" x2="813.00" y2="356" />
+            <line class="signature-mark__tick" x1="823.33" y1="350" x2="823.33" y2="364" />
+            <line class="signature-mark__tick" x1="833.67" y1="350" x2="833.67" y2="356" />
+            <line class="signature-mark__tick" x1="844.00" y1="350" x2="844.00" y2="356" />
+            <line class="signature-mark__tick" x1="854.33" y1="350" x2="854.33" y2="356" />
+            <line class="signature-mark__tick" x1="864.67" y1="350" x2="864.67" y2="356" />
+            <line class="signature-mark__tick" x1="875.00" y1="350" x2="875.00" y2="356" />
+            <line class="signature-mark__tick" x1="885.33" y1="350" x2="885.33" y2="356" />
+            <line class="signature-mark__tick" x1="895.67" y1="350" x2="895.67" y2="356" />
+            <line class="signature-mark__tick" x1="906.00" y1="350" x2="906.00" y2="356" />
+            <line class="signature-mark__tick" x1="916.33" y1="350" x2="916.33" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="926.67" y1="350" x2="926.67" y2="372" />
+            <line class="signature-mark__tick" x1="937.00" y1="350" x2="937.00" y2="356" />
+            <line class="signature-mark__tick" x1="947.33" y1="350" x2="947.33" y2="356" />
+            <line class="signature-mark__tick" x1="957.67" y1="350" x2="957.67" y2="356" />
+            <line class="signature-mark__tick" x1="968.00" y1="350" x2="968.00" y2="356" />
+            <line class="signature-mark__tick" x1="978.33" y1="350" x2="978.33" y2="356" />
+            <line class="signature-mark__tick" x1="988.67" y1="350" x2="988.67" y2="356" />
+            <line class="signature-mark__tick" x1="999.00" y1="350" x2="999.00" y2="356" />
+            <line class="signature-mark__tick" x1="1009.33" y1="350" x2="1009.33" y2="356" />
+            <line class="signature-mark__tick" x1="1019.67" y1="350" x2="1019.67" y2="356" />
+            <line class="signature-mark__tick" x1="1030.00" y1="350" x2="1030.00" y2="364" />
+            <line class="signature-mark__tick" x1="1040.33" y1="350" x2="1040.33" y2="356" />
+            <line class="signature-mark__tick" x1="1050.67" y1="350" x2="1050.67" y2="356" />
+            <line class="signature-mark__tick" x1="1061.00" y1="350" x2="1061.00" y2="356" />
+            <line class="signature-mark__tick" x1="1071.33" y1="350" x2="1071.33" y2="356" />
+            <line class="signature-mark__tick" x1="1081.67" y1="350" x2="1081.67" y2="356" />
+            <line class="signature-mark__tick" x1="1092.00" y1="350" x2="1092.00" y2="356" />
+            <line class="signature-mark__tick" x1="1102.33" y1="350" x2="1102.33" y2="356" />
+            <line class="signature-mark__tick" x1="1112.67" y1="350" x2="1112.67" y2="356" />
+            <line class="signature-mark__tick" x1="1123.00" y1="350" x2="1123.00" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="1133.33" y1="350" x2="1133.33" y2="372" />
+            <line class="signature-mark__tick" x1="1143.67" y1="350" x2="1143.67" y2="356" />
+            <line class="signature-mark__tick" x1="1154.00" y1="350" x2="1154.00" y2="356" />
+            <line class="signature-mark__tick" x1="1164.33" y1="350" x2="1164.33" y2="356" />
+            <line class="signature-mark__tick" x1="1174.67" y1="350" x2="1174.67" y2="356" />
+            <line class="signature-mark__tick" x1="1185.00" y1="350" x2="1185.00" y2="356" />
+            <line class="signature-mark__tick" x1="1195.33" y1="350" x2="1195.33" y2="356" />
+            <line class="signature-mark__tick" x1="1205.67" y1="350" x2="1205.67" y2="356" />
+            <line class="signature-mark__tick" x1="1216.00" y1="350" x2="1216.00" y2="356" />
+            <line class="signature-mark__tick" x1="1226.33" y1="350" x2="1226.33" y2="356" />
+            <line class="signature-mark__tick" x1="1236.67" y1="350" x2="1236.67" y2="364" />
+            <line class="signature-mark__tick" x1="1247.00" y1="350" x2="1247.00" y2="356" />
+            <line class="signature-mark__tick" x1="1257.33" y1="350" x2="1257.33" y2="356" />
+            <line class="signature-mark__tick" x1="1267.67" y1="350" x2="1267.67" y2="356" />
+            <line class="signature-mark__tick" x1="1278.00" y1="350" x2="1278.00" y2="356" />
+            <line class="signature-mark__tick" x1="1288.33" y1="350" x2="1288.33" y2="356" />
+            <line class="signature-mark__tick" x1="1298.67" y1="350" x2="1298.67" y2="356" />
+            <line class="signature-mark__tick" x1="1309.00" y1="350" x2="1309.00" y2="356" />
+            <line class="signature-mark__tick" x1="1319.33" y1="350" x2="1319.33" y2="356" />
+            <line class="signature-mark__tick" x1="1329.67" y1="350" x2="1329.67" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="1340.00" y1="350" x2="1340.00" y2="372" />
+          </g>
+          <g class="signature-mark__numbers">
+            <text class="signature-mark__measure" x="100" y="402" text-anchor="middle">0</text>
+            <text class="signature-mark__measure" x="307" y="402" text-anchor="middle">20</text>
+            <text class="signature-mark__measure" x="513" y="402" text-anchor="middle">40</text>
+            <text class="signature-mark__measure" x="720" y="402" text-anchor="middle">60</text>
+            <text class="signature-mark__measure" x="927" y="402" text-anchor="middle">80</text>
+            <text class="signature-mark__measure" x="1133" y="402" text-anchor="middle">100</text>
+            <text class="signature-mark__measure" x="1340" y="402" text-anchor="middle">120</text>
+          </g>
+        </svg>
   </div>
 </footer>
 
@@ -554,6 +689,7 @@
 <div class="cursor" data-cursor-dot aria-hidden="true"></div>
 <div class="cursor-ring" data-cursor-ring aria-hidden="true"><span data-cursor-label></span></div>
 
+<script src="../assets/vendor/lenis.min.js"></script>
 <script src="main.js"></script>
 <script src="motion.js"></script>
 <script src="fluid.js"></script>
