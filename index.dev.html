@@ -483,18 +483,17 @@ html.js:not(.no-scene):not(.reveal-all) .stage:not(.is-3d) .stage__title { opaci
 .side__tag a:hover { border-color: currentColor; }
 
 .stage.is-3d { height: 100svh; min-height: 36rem; padding: 0; overflow: clip; perspective: 640px; touch-action: pan-y; }   /* P in motion.js must match */
-.stage.is-3d .stage__hud { position: absolute; left: 0; right: 0; bottom: clamp(8.6rem, 15vh, 11.5rem); margin: 0; }   /* docked under the rings, above the caption band */
-.stage.is-3d .stage__hud, .stage.is-3d .stage__foot { opacity: 0; transition: opacity 1s var(--ease-out) 1.4s; }
-.stage.is-live .stage__hud, .stage.is-live .stage__foot { opacity: 1; }
+.stage.is-3d .stage__foot { opacity: 0; transition: opacity 1s var(--ease-out) 1.4s; }
+.stage.is-live .stage__foot { opacity: 1; }
 .stage.is-3d .stage__title {
-  position: absolute; left: 50%; top: var(--cy, 50%); transform: translate(-50%, -50%) scale(var(--title-fit, 1)); margin: 0; width: min(92vw, 13ch);
+  position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); transform: translate(-50%, -50%) scale(var(--title-fit, 1)); margin: 0; width: min(92vw, 13ch);
   font-size: clamp(1.7rem, 3.4vw, 3.5rem); pointer-events: none; will-change: opacity;   /* opacity is written by the scene loop (no CSS transition — they'd fight) */
   /* --title-fit: motion.js measures the headline against the hole of the inner ring on every resize and scales it to clear the cards (16:9 laptops need ≈ .8) */
 }
 .stage.is-3d .stage__foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 3.9rem; margin: 0; pointer-events: none; align-items: end; }   /* sits above the fixed chapter label / progress strip */
 .stage.is-3d .stage__foot a, .stage.is-3d .stage__line { pointer-events: auto; }
 .stage.is-3d .stage__space { position: absolute; inset: 0; transform-style: preserve-3d; user-select: none; -webkit-user-select: none; pointer-events: none; will-change: transform; }   /* the camera: one transform, written by the scene loop. v8.3: `will-change: opacity` was removed here — Chrome (and Firefox) treat it as a grouping property that flattens a preserve-3d context, so every card's translateZ was being ignored: no depth on the drum, no hover lift, an opened piece stuck at its base size. The camera's opacity is never animated, so the hint was pure loss. */   /* its own (transparent) plane must never catch a click meant for a card behind it (z < 0) */
-.stage.is-3d .stage__ring { position: absolute; left: 50%; top: var(--cy, 50%); width: 0; height: 0; display: block; margin: 0; transform-style: preserve-3d; }
+.stage.is-3d .stage__ring { position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); width: 0; height: 0; display: block; margin: 0; transform-style: preserve-3d; }
 .stage.is-3d .stage__card {
   --cw: clamp(120px, 15vw, 220px); --ch: calc(var(--cw) * var(--ar, 1.25));
   position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch);
@@ -529,7 +528,6 @@ html.js:not(.no-scene):not(.reveal-all) .stage:not(.is-3d) .stage__title { opaci
 .epilogue__inner > .kicker { grid-column: 1 / -1; }
 .epilogue__title { grid-column: 1; }
 .epilogue__mail { grid-column: 1; grid-row: 3; align-self: start; }
-.redpen { grid-column: 2; grid-row: 2 / 4; align-self: end; }
 .epilogue__meta { grid-column: 1 / -1; }
 .epilogue__title { max-width: 16ch; font-size: clamp(2.3rem, 5.4vw, 5.6rem); }
 .epilogue__mail {
@@ -539,34 +537,117 @@ html.js:not(.no-scene):not(.reveal-all) .stage:not(.is-3d) .stage__title { opaci
 }
 .epilogue__mail:hover { color: var(--red); background-size: 100% .12em; }
 
-.redpen { display: grid; gap: .9rem; max-width: 60rem; }
-.redpen__label { color: var(--muted); }
-.redpen__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; }
-.redpen__input {
-  width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--paper);
-  font: 400 clamp(1.1rem, 1.6vw, 1.5rem)/1.3 var(--font-sans); padding: .5rem 0; border-radius: 0;
-  transition: border-color .3s;
-}
-.redpen__input::placeholder { color: rgba(246,246,244,.35); }
-.redpen__input:focus { outline: none; border-color: var(--paper); }
-.redpen__btn { height: 2.6rem; padding: 0 1.2rem; border-radius: 999px; background: var(--red); color: var(--white); transition: transform .25s var(--ease-out), background-color .25s; }
-.redpen__btn:hover { background: var(--white); color: var(--red); }
-.redpen__btn:active { transform: scale(.97); }
-.redpen__out { display: grid; gap: .4rem; min-height: 5.5rem; }
-.redpen__before { color: var(--muted); font-size: 1rem; }
-.redpen__before .strike { transition-duration: .7s; }
-.redpen__after { font-family: var(--font-serif); font-size: clamp(1.8rem, 3.6vw, 3.4rem); line-height: 1; letter-spacing: -.015em; }
-.js .redpen__after { opacity: 0; transform: translateY(.15em) scale(.985); transform-origin: left bottom; transition: opacity .9s var(--ease-out) .5s, transform .9s var(--ease-out) .5s; }
-.js .redpen.is-inked .redpen__after { opacity: 1; transform: none; }
-.redpen__note { color: var(--red); text-transform: none; letter-spacing: 0; opacity: 0; transition: opacity .6s 1.2s; }
-.redpen.is-inked .redpen__note { opacity: 1; }
-
 .epilogue__inner { will-change: transform, opacity; }
 .epilogue__meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); border-top: 1px solid var(--line); padding-top: var(--s4); align-self: end; margin-top: var(--group); }
 .epilogue__meta .mono { color: var(--muted); line-height: 1.7; }
 .epilogue__meta a { transition: color .25s; }
 .epilogue__meta a:hover { color: var(--paper); }
 .epilogue__disclaimer { text-transform: none; letter-spacing: 0; opacity: .7; }
+
+/* Footer close — a clear contact moment, a contained tool, then the signature. */
+.epilogue { min-height: auto; align-items: start; overflow-x: clip; background: #000000; border-top: 1px solid var(--line); }
+.epilogue__inner {
+  min-height: auto; padding: clamp(4rem, 9vw, 8rem) var(--gutter) 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto auto;
+  grid-template-areas: "kicker" "title" "email" "top" "meta" "signature";
+  gap: clamp(1.2rem, 2.5vw, 2rem) clamp(2rem, 6vw, 6rem);
+}
+.epilogue__inner > .kicker { grid-area: kicker; color: var(--red); }
+.epilogue__title { grid-area: title; max-width: 13ch; margin: 0; font-size: clamp(2.7rem, 6vw, 6rem); }
+.epilogue__mail { grid-area: email; align-self: start; font-size: clamp(1.7rem, 3.4vw, 3.5rem); }
+.epilogue__top { grid-area: top; justify-self: end; margin: .5rem 0 0; }
+.epilogue__meta { grid-area: meta; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem); margin-top: 1rem; }
+.epilogue__meta > div { display: grid; align-content: start; gap: .25rem; }
+.epilogue__meta .mono { font-size: .66rem; }
+
+/* KANASE — measurement-board footer mark; bold site typography, drawn as an outline. */
+.signature-mark { display: block; grid-area: signature; width: 100vw; max-width: 100vw; height: auto; margin: clamp(1rem, 2vw, 1.8rem) 0 0 calc(50% - 50vw); overflow: hidden; background: #000000 !important; }
+.signature-mark__panel { fill: #000000 !important; }
+.signature-mark__ruler path { fill: none; stroke: var(--red); stroke-width: 1.2; opacity: .75; stroke-dasharray: 3000; stroke-dashoffset: 3000; }
+.signature-mark.is-in .signature-mark__ruler path { animation: ruler-draw .35s ease-out 0s 1 both; }
+.signature-mark__caption { fill: var(--red); font: 500 11px var(--font-mono); letter-spacing: .16em; opacity: 0; }
+.signature-mark.is-in .signature-mark__caption { animation: footer-detail-in .35s ease .12s 1 both; }
+.signature-mark__word {
+  font-family: var(--font-sans); font-size: 320px; font-weight: 700; letter-spacing: .025em;
+  fill: var(--red); stroke: var(--red); stroke-width: 2.2; stroke-linejoin: round;
+}
+.signature-mark__word > tspan { fill-opacity: 0; stroke-dasharray: 4000; stroke-dashoffset: 4000; }
+.signature-mark.is-in .signature-mark__word > tspan {
+  animation: kanase-outline .7s cubic-bezier(.16, 1, .3, 1) var(--letter-delay) 1 both,
+             kanase-fill .45s ease calc(var(--letter-delay) + .85s) 1 both;
+}
+.signature-mark__word > tspan:nth-child(1) { --letter-delay: .3s; }
+.signature-mark__word > tspan:nth-child(2) { --letter-delay: .38s; }
+.signature-mark__word > tspan:nth-child(3) { --letter-delay: .46s; }
+.signature-mark__word > tspan:nth-child(4) { --letter-delay: .54s; }
+.signature-mark__word > tspan:nth-child(5) { --letter-delay: .62s; }
+.signature-mark__word > tspan:nth-child(6) { --letter-delay: .7s; }
+.signature-mark__glitch {
+  font-family: var(--font-sans); font-size: 320px; font-weight: 700; letter-spacing: .025em;
+  fill: #F4EFE6; stroke: none; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center;
+}
+.signature-mark.is-in .signature-mark__glitch {
+  animation: kanase-glitch .72s steps(1, end) 1.8s 1 both;
+  filter: drop-shadow(4px 0 rgba(255,30,30,.72)) drop-shadow(-4px 0 rgba(0,220,255,.68));
+}
+.signature-mark__glitch tspan { display: inline-block; transform-box: fill-box; transform-origin: center; }
+.signature-mark.is-in .signature-mark__glitch tspan { animation: kanase-letter-jitter .34s steps(2, end) 1.8s 2 both; }
+.signature-mark__glitch tspan:nth-child(2) { animation-delay: 1.84s; }
+.signature-mark__glitch tspan:nth-child(3) { animation-delay: 1.88s; }
+.signature-mark__glitch tspan:nth-child(4) { animation-delay: 1.82s; }
+.signature-mark__glitch tspan:nth-child(5) { animation-delay: 1.86s; }
+.signature-mark__glitch tspan:nth-child(6) { animation-delay: 1.9s; }
+@keyframes kanase-outline { to { stroke-dashoffset: 0; } }
+@keyframes kanase-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+@keyframes kanase-letter-jitter {
+  0%, 100% { transform: translate(0,0) skewX(0); }
+  25% { transform: translate(-8px,-2px) skewX(-2deg); }
+  50% { transform: translate(7px,1px) skewX(2deg); }
+  75% { transform: translate(-3px,2px) skewX(-1deg); }
+}
+@keyframes kanase-glitch {
+  0%, 7%, 24%, 42%, 100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 0 0); }
+  8% { opacity: 1; transform: translateX(-12px) skewX(-2deg); clip-path: inset(12% 0 72% 0); }
+  12% { opacity: .92; transform: translateX(9px); clip-path: inset(46% 0 38% 0); }
+  15% { opacity: 0; transform: translateX(0); }
+  25% { opacity: .95; transform: translateX(10px) skewX(2deg); clip-path: inset(71% 0 12% 0); }
+  30% { opacity: .9; transform: translateX(-7px); clip-path: inset(29% 0 54% 0); }
+  34% { opacity: 0; transform: translateX(0); }
+  43% { opacity: .82; transform: translateX(-5px); clip-path: inset(53% 0 31% 0); }
+  47% { opacity: 0; transform: translateX(0); }
+}
+.signature-mark__tick { stroke: var(--red); stroke-width: .7; opacity: .58; --tick-opacity: .58; }
+.signature-mark__tick--major { stroke-width: 1.2; opacity: .95; --tick-opacity: .95; }
+.signature-mark__measure { fill: var(--red); font: 11px var(--font-mono); opacity: .82; }
+.signature-mark__ticks, .signature-mark__numbers { clip-path: inset(0 100% 0 0); }
+.signature-mark.is-in .signature-mark__ticks { animation: ruler-reveal .65s ease-out 2.35s 1 both; }
+.signature-mark.is-in .signature-mark__numbers { animation: ruler-reveal .45s ease-out 2.5s 1 both; }
+.signature-mark.is-in .signature-mark__tick { animation: tick-in .35s ease-out 2.35s 1 both; }
+.signature-mark.is-in .signature-mark__tick:nth-child(2n) { animation-delay: 2.4s; }
+.signature-mark.is-in .signature-mark__tick:nth-child(3n) { animation-delay: 2.45s; }
+.signature-mark.is-in .signature-mark__measure { opacity: 0; animation: footer-detail-in .3s ease 2.55s 1 both; }
+@keyframes ruler-draw { to { stroke-dashoffset: 0; } }
+@keyframes ruler-reveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes tick-in { from { opacity: 0; } to { opacity: var(--tick-opacity, .58); } }
+@keyframes footer-detail-in { to { opacity: 1; } }
+html.footer-seen .hud__chapter, html.footer-seen .hud__progress { animation: footer-label-in .45s ease 2.4s 1 both; }
+@keyframes footer-label-in { from { opacity: 0; } to { opacity: 1; } }
+html.no-js .signature-mark__word > tspan, html.reveal-all .signature-mark__word > tspan { stroke-dashoffset: 0; fill-opacity: 1; }
+html.no-js .signature-mark__glitch, html.reveal-all .signature-mark__glitch { display: none; }
+html.no-js .signature-mark__ruler path, html.reveal-all .signature-mark__ruler path { stroke-dashoffset: 0; }
+html.no-js .signature-mark__caption, html.reveal-all .signature-mark__caption { opacity: .95; }
+html.no-js .signature-mark__ticks, html.reveal-all .signature-mark__ticks,
+html.no-js .signature-mark__numbers, html.reveal-all .signature-mark__numbers { clip-path: none; }
+@media (prefers-reduced-motion: reduce) {
+  .signature-mark__word > tspan { animation: none !important; stroke-dashoffset: 0; fill-opacity: 1; }
+  .signature-mark__glitch { display: none; }
+  .signature-mark__ruler path { animation: none !important; stroke-dashoffset: 0; }
+  .signature-mark__caption, .signature-mark__measure { animation: none !important; opacity: .95; }
+  .signature-mark__ticks, .signature-mark__numbers { animation: none !important; clip-path: none; }
+  .signature-mark__tick { animation: none !important; }
+  html.footer-seen .hud__chapter, html.footer-seen .hud__progress { animation: none !important; opacity: 1; }
+}
 
 /* ───────────── decor ───────────── */
 
@@ -607,8 +688,14 @@ html.index-open .cursor-ring { border-color: rgba(255,255,255,.6); }
   .services__list a { grid-template-columns: minmax(0, 1fr) 2rem; }
   .services__desc { grid-column: 1 / -1; }
   .index__list a { grid-template-columns: 2.2rem 1fr; }
-  .index__meta { display: none; }  .epilogue__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--s4); padding-bottom: var(--s6); }
-  .epilogue__inner > *, .epilogue__title, .epilogue__mail, .redpen, .epilogue__meta { grid-column: 1; grid-row: auto; }
+  .index__meta { display: none; }
+  .epilogue__inner {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none;
+    grid-template-areas: "kicker" "title" "email" "form" "top" "meta" "signature";
+    gap: 1.5rem; padding-bottom: 2rem;
+  }
+  .epilogue__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
+  .epilogue__mail { font-size: clamp(1.7rem, 7vw, 2.6rem); }
 }
 @media (max-width: 360px) {
   .hud__bar { padding: .3rem .3rem .3rem .7rem; }
@@ -618,7 +705,6 @@ html.index-open .cursor-ring { border-color: rgba(255,255,255,.6); }
 @media (max-width: 600px) {
   .results { grid-template-columns: 1fr; }
   .results--proof, .side__list { grid-template-columns: 1fr; }
-  .stage.is-3d .stage__hud { bottom: 7.4rem; }
   .hud__bar { width: min(calc(100vw - 1.5rem), 34rem); padding: .35rem .35rem .35rem .9rem; }
   .stage.is-3d .stage__title { top: 7.4rem; transform: translateX(-50%); width: 92vw; font-size: 1.75rem; text-align: center; }  .stage.is-3d .stage__foot { grid-template-columns: 1fr; gap: var(--s2); bottom: 4.1rem; }
   .stage.is-3d .stage__role, .stage.is-3d .stage__links { display: none; }
@@ -634,8 +720,6 @@ html.index-open .cursor-ring { border-color: rgba(255,255,255,.6); }
   .steps { grid-template-columns: 1fr; }
   .epilogue__meta { grid-template-columns: 1fr; }
   .meta div { grid-template-columns: 5rem 1fr; }
-  .redpen__row { grid-template-columns: 1fr; }
-  .redpen__btn { justify-self: start; }
   .card { transform: none; }
   .chapter__num { font-size: 9rem; }
   .hud__bar .hud__btn { padding: 0 .8rem; }
@@ -647,8 +731,8 @@ html.index-open .cursor-ring { border-color: rgba(255,255,255,.6); }
   .js [data-reveal], .js .script__row .script__super, .js .manifesto__line em, [data-depth] { opacity: 1 !important; transform: none !important; transition: none; }
   .w__in { transform: none; transition: none; }
   .strike { background-size: 100% .085em; transition: none; }
-  .js .edit__after, .js .redpen__after { opacity: 1; transform: none; transition: none; }
-  .edit__note, .redpen__note { opacity: 1; transform: none; transition: none; }
+  .js .edit__after { opacity: 1; transform: none; transition: none; }
+  .edit__note { opacity: 1; transform: none; transition: none; }
   .stamp__svg { animation: none; }
   .bg__fluid { display: none; }
   .tilt__inner, .notif, .index, .index__list li, .hud__chapter span { transition: none; }
@@ -663,7 +747,7 @@ html[data-pal] .display, html[data-pal] .stage__title, html[data-pal] .prose--em
 html[data-pal] .card__line, html[data-pal] .brief p, html[data-pal] .edit__after, html[data-pal] .results strong,
 html[data-pal] .phone__hero-text, html[data-pal] .poster__line, html[data-pal] .step__title, html[data-pal] .services__title,
 html[data-pal] .services__arrow, html[data-pal] .manifesto__line em, html[data-pal] .manifesto__line--end,
-html[data-pal] .stamp__center, html[data-pal] .epilogue__mail, html[data-pal] .redpen__after, html[data-pal] .serif-i { font-weight: var(--disp-weight, 400); }
+html[data-pal] .stamp__center, html[data-pal] .epilogue__mail, html[data-pal] .serif-i { font-weight: var(--disp-weight, 400); }
 html[data-pal] .display, html[data-pal] .stage__title, html[data-pal] .epilogue__mail, html[data-pal] .index__title,
 html[data-pal] .step__title, html[data-pal] .services__title, html[data-pal] .card__line, html[data-pal] .poster__line { letter-spacing: var(--disp-ls, -.015em); }
    /* the italic voice stays Instrument Serif in every palette: it is the one face already inlined,
@@ -750,7 +834,102 @@ html.tp-open { overflow: hidden; }
   .hud__type { padding: 0 .6rem; }
   .hud__corner { gap: .4rem; }
 }
+/* Clearer hierarchy, stronger contrast and a few purposeful red-pen cues. */
+html, html[data-theme] {
+  --muted: rgba(244,239,230,.74);
+  --line: rgba(244,239,230,.24);
+}
+body { font-size: 16px; line-height: 1.5; }
+.kicker { font-size: .7rem; letter-spacing: .09em; }
+.chapter > .kicker::before {
+  content: ''; display: inline-block; flex: 0 0 .38rem; width: .38rem; height: .38rem;
+  border-radius: 50%; background: var(--red); margin-right: .25rem;
+}
+.chapter { border-top-color: var(--line); }
+.chapter__head { max-width: 76rem; }
+.chapter__head .display { max-width: 13ch; line-height: .94; letter-spacing: -.035em; }
+.chapter__num { opacity: .065; }
+.case__meta { border-left: 2px solid var(--red); padding-left: 1rem; }
+.case__meta .meta div { grid-template-columns: 5.5rem minmax(0,1fr); border-top-color: var(--line); }
+.meta dt { color: var(--muted); }
+.artifact figcaption { max-width: 64ch; font-size: .84rem; line-height: 1.55; }
+.artifact:not(.artifact--phone) img,
+.artifact:not(.artifact--phone) video { border-radius: 4px; }
+.orbit-link a, .side__tag a { text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.orbit-link a:hover, .side__tag a:hover { text-decoration: underline; }
+.services__list li { border-top-color: var(--line); }
+.services__list a { min-height: 3.8rem; }
+.epilogue__meta { color: var(--muted); }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  .case__meta { border-left: 0; border-top: 2px solid var(--red); padding: .9rem 0 0; }
+  .chapter__head .display { max-width: 11ch; }
+}
+
+/* One aligned capsule around the name, role, index and contact action. */
+.hud .hud__bar {
+  position: absolute; top: clamp(1rem, 2vh, 1.4rem); left: 50%; right: auto;
+  display: flex; align-items: center; justify-content: space-between;
+  width: min(calc(100vw - 4rem), 900px); max-width: calc(100vw - 4rem); min-height: 3.5rem;
+  gap: clamp(1rem, 2.5vw, 2rem); padding: .45rem .65rem .45rem 1.4rem;
+  transform: translateX(-50%); border: 2px solid rgba(244,239,230,.4) !important;
+  border-radius: 9999px !important; outline: 0;
+  background: rgba(11,10,15,.22);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: 0 14px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(244,239,230,.06);
+}
+.hud .hud__bar:has(:hover), .hud .hud__bar:has(:focus-visible) {
+  border-color: rgba(244,239,230,.4) !important; background: rgba(11,10,15,.34);
+}
+.hud .hud__name { position: static; inset: auto; transform: none; flex: 0 1 auto; min-width: 0; gap: .8rem; align-items: baseline; }
+.hud .hud__nav { position: static; inset: auto; transform: none; }
+.hud .hud__name .mono { display: inline-block; white-space: nowrap; color: rgba(244,239,230,.78); }
+.hud .hud__nav { flex: none; align-items: center; gap: .4rem; margin-left: .25rem; padding-left: .75rem; border-left: 1px solid rgba(244,239,230,.32); }
+.hud .hud__btn--solid { background: var(--red); color: #fff; border-color: var(--red); }
+.hud .hud__btn--solid .mono { color: #fff; }
+@media (max-width: 600px) {
+  .hud .hud__bar { left: 50%; right: auto; width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); min-height: 2.9rem; gap: .25rem; padding: .25rem .65rem .25rem .8rem; }
+  .hud .hud__name { gap: .4rem; }
+  .hud .hud__bar .hud__name .serif-i { font-size: clamp(.94rem, 4vw, 1.2rem); }
+  .hud .hud__name .mono { display: none; font-size: .53rem; letter-spacing: 0; }
+  .hud .hud__nav { gap: .1rem; margin-left: .1rem; padding-left: .35rem; }
+  .hud .hud__bar .hud__btn { height: 1.9rem; padding-inline: .5rem; }
+}
+@media (max-width: 400px) {
+  .hud .hud__bar { width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); }
+}
+@media (max-width: 360px) {
+  .hud .hud__bar { max-width: calc(100vw - .8rem); padding-inline: .4rem; }
+  .hud .hud__bar .hud__name .serif-i { font-size: .92rem; }
+  .hud .hud__name .mono { font-size: .48rem; }
+  .hud .hud__bar .hud__btn { padding-inline: .42rem; }
+}
+
+/* Controls live in their own fixed dock, independent of the 3D stage's perspective layer. */
+.stage-controls { position: fixed; z-index: 849; inset-inline: 0; top: calc(clamp(1rem, 2vh, 1.4rem) + 3.5rem + 3rem); opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+.stage-controls.is-live { opacity: 1; }
+.stage-controls .stage__hud { position: static; display: flex; justify-content: center; margin: 0; pointer-events: none; }
+.stage-controls .stage__modes { pointer-events: auto; }
+html.no-scene .stage-controls { display: none; }
+@media (max-width: 900px) {
+  .stage-controls { top: auto; bottom: 1.5rem; }
+}
+
+/* Laptop layouts: use the available canvas instead of letting the chrome bunch up. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  .hud .hud__bar { width: min(calc(100vw - 4rem), 900px); max-width: calc(100vw - 4rem); padding-inline: 1.8rem; }
+  .hud .hud__name { gap: 1rem; }
+  .hud .hud__nav { gap: .65rem; margin-left: .5rem; padding-left: 1rem; }
+  .epilogue__inner {
+    max-width: none; padding-inline: clamp(3rem, 6vw, 5.5rem);
+    grid-template-columns: minmax(0, 1.25fr) minmax(22rem, .75fr);
+    column-gap: clamp(3rem, 5vw, 5rem);
+  }
+  .epilogue__meta { column-gap: clamp(2rem, 4vw, 4rem); }
+}
 </style>
+<link rel="stylesheet" href="assets/vendor/lenis.css">
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -806,7 +985,7 @@ html.tp-open { overflow: hidden; }
   <p class="typepal__note mono">Specimens load from Google Fonts when this panel opens — nothing else on the site ever does. Blocked or offline, the cards fall back to the same category of system face.</p>
 </div>
 <!-- ───────────────────────── INDEX OVERLAY ───────────────────────── -->
-<div class="index" id="index" data-index aria-hidden="true">
+<div class="index" id="index" data-index data-lenis-prevent aria-hidden="true">
   <div class="index__inner">
     <p class="mono index__label">Index — one orbit, eight chapters, one red pen</p>
     <ol class="index__list">
@@ -826,6 +1005,15 @@ html.tp-open { overflow: hidden; }
 </div>
 
 <main data-main>
+<section class="stage-controls" aria-label="Work arrangement controls">
+  <div class="stage__hud mono">
+    <div class="stage__modes" role="group" aria-label="Arrangement">
+      <button class="stage__mode" type="button" data-stage-mode="scatter" aria-pressed="false">Scatter</button>
+      <button class="stage__mode" type="button" data-stage-mode="grid" aria-pressed="false">Grid</button>
+      <button class="stage__mode is-active" type="button" data-stage-mode="orbit" aria-pressed="true">Orbit</button>
+    </div>
+  </div>
+</section>
 
 <!-- ───────────────────────── 00 · THE ORBIT — the whole desk, turning ─────────────────────────
      Andrianjaka Tony's card system (recent.design/i/75uqgzu) as the opening screen: every slide, static, script and
@@ -871,13 +1059,6 @@ html.tp-open { overflow: hidden; }
       <figure class="stage__card" data-stage-card data-card-id="bajaj-wrapped-4" data-k="Bajaj Electricals × Zoo Media · Wrapped series 4/5 · 2025" data-href="#ch7"><img src="assets/work/bajaj-wrapped-4.jpg" alt="Bajaj Wrapped 2025 post: 1526 minutes of mastering the art of cooking" width="720" height="900" loading="lazy" decoding="async" draggable="false"><figcaption class="mono">Wrapped 2025 — “1526 minutes of mastering the art of cooking.”</figcaption></figure>
       <figure class="stage__card" data-stage-card data-card-id="luna-01" data-k="Luna by Khush · Founder‑led brand story email · 2025" data-href="#side"><img src="assets/work/plates/luna-01.webp" alt="Luna by Khush founder email: Ignited by a glow from within, with the founder at her stall." width="760" height="950" loading="lazy" decoding="async" draggable="false"><figcaption class="mono">“Ignited by a glow from within.”</figcaption></figure>
       <figure class="stage__card" data-stage-card data-card-id="bajaj-wrapped-5" data-k="Bajaj Electricals × Zoo Media · Wrapped series 5/5 · 2025" data-href="#ch7"><img src="assets/work/bajaj-wrapped-5.jpg" alt="Bajaj Wrapped 2025 post: Your top products in 2025 — Pentacle Digi water heater, Splendora iron, ICX 190 FS induction" width="720" height="900" loading="lazy" decoding="async" draggable="false"><figcaption class="mono">Wrapped 2025 — “Your top products in 2025.”</figcaption></figure>
-    </div>
-  </div>
-  <div class="stage__hud mono">
-    <div class="stage__modes" role="group" aria-label="Arrangement">
-      <button class="stage__mode" type="button" data-stage-mode="scatter" aria-pressed="false">Scatter</button>
-      <button class="stage__mode" type="button" data-stage-mode="grid" aria-pressed="false">Grid</button>
-      <button class="stage__mode is-active" type="button" data-stage-mode="orbit" aria-pressed="true">Orbit</button>
     </div>
   </div>
   <div class="stage__foot mono">
@@ -1248,18 +1429,7 @@ html.tp-open { overflow: hidden; }
     <h2 class="display epilogue__title">Got a brief? <em>Good.</em> I’ll go read the comments.</h2>
     <a class="epilogue__mail" href="mailto:abhi.insider@gmail.com" data-magnet data-cursor="write">abhi.insider@gmail.com</a>
 
-    <form class="redpen" data-redpen autocomplete="off">
-      <label class="mono redpen__label" for="redpen-input">The red pen — paste your tagline. A toy, not a service.</label>
-      <div class="redpen__row">
-        <input class="redpen__input" id="redpen-input" type="text" maxlength="140" placeholder="e.g. Empowering seamless solutions for tomorrow" required>
-        <button class="redpen__btn" type="submit"><span class="mono">Edit it</span></button>
-      </div>
-      <div class="redpen__out" aria-live="polite">
-        <p class="redpen__before"><span class="strike" data-redpen-before></span></p>
-        <p class="redpen__after" data-redpen-after></p>
-        <p class="redpen__note mono" data-redpen-note></p>
-      </div>
-    </form>
+
 
     <a class="mono epilogue__top" href="#orbit" data-top>↑ Back to the first line</a>
 
@@ -1279,8 +1449,150 @@ html.tp-open { overflow: hidden; }
       <div>
         <p class="mono">© 2026 Abhijeet Kanase</p>
         <p class="mono epilogue__disclaimer">Campaign figures as reported by clients &amp; the ICC</p>
+
       </div>
     </div>
+        <svg class="signature-mark" data-reveal viewBox="0 0 1440 430" role="img" aria-label="Kanase, a bold outlined wordmark with measurement marks">
+          <rect class="signature-mark__panel" width="1440" height="430" fill="#000000" style="fill:#000000 !important" />
+          <g class="signature-mark__ruler">
+            <path d="M100 48 H1340 M100 39 V57 M1340 39 V57 M84 100 V330 M75 100 H93 M75 330 H93 M100 350 H1340" />
+          </g>
+          <text class="signature-mark__caption" x="720" y="53" text-anchor="middle">ONE GOOD LINE · MANY WAYS TO SAY IT</text>
+          <text class="signature-mark__word" x="720" y="330" text-anchor="middle"><tspan>K</tspan><tspan>A</tspan><tspan>N</tspan><tspan>A</tspan><tspan>S</tspan><tspan>E</tspan></text>
+          <text class="signature-mark__glitch" x="720" y="330" text-anchor="middle" aria-hidden="true"><tspan>K</tspan><tspan>A</tspan><tspan>N</tspan><tspan>A</tspan><tspan>S</tspan><tspan>E</tspan></text>
+          <g class="signature-mark__ticks">
+            <line class="signature-mark__tick signature-mark__tick--major" x1="100.00" y1="350" x2="100.00" y2="372" />
+            <line class="signature-mark__tick" x1="110.33" y1="350" x2="110.33" y2="356" />
+            <line class="signature-mark__tick" x1="120.67" y1="350" x2="120.67" y2="356" />
+            <line class="signature-mark__tick" x1="131.00" y1="350" x2="131.00" y2="356" />
+            <line class="signature-mark__tick" x1="141.33" y1="350" x2="141.33" y2="356" />
+            <line class="signature-mark__tick" x1="151.67" y1="350" x2="151.67" y2="356" />
+            <line class="signature-mark__tick" x1="162.00" y1="350" x2="162.00" y2="356" />
+            <line class="signature-mark__tick" x1="172.33" y1="350" x2="172.33" y2="356" />
+            <line class="signature-mark__tick" x1="182.67" y1="350" x2="182.67" y2="356" />
+            <line class="signature-mark__tick" x1="193.00" y1="350" x2="193.00" y2="356" />
+            <line class="signature-mark__tick" x1="203.33" y1="350" x2="203.33" y2="364" />
+            <line class="signature-mark__tick" x1="213.67" y1="350" x2="213.67" y2="356" />
+            <line class="signature-mark__tick" x1="224.00" y1="350" x2="224.00" y2="356" />
+            <line class="signature-mark__tick" x1="234.33" y1="350" x2="234.33" y2="356" />
+            <line class="signature-mark__tick" x1="244.67" y1="350" x2="244.67" y2="356" />
+            <line class="signature-mark__tick" x1="255.00" y1="350" x2="255.00" y2="356" />
+            <line class="signature-mark__tick" x1="265.33" y1="350" x2="265.33" y2="356" />
+            <line class="signature-mark__tick" x1="275.67" y1="350" x2="275.67" y2="356" />
+            <line class="signature-mark__tick" x1="286.00" y1="350" x2="286.00" y2="356" />
+            <line class="signature-mark__tick" x1="296.33" y1="350" x2="296.33" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="306.67" y1="350" x2="306.67" y2="372" />
+            <line class="signature-mark__tick" x1="317.00" y1="350" x2="317.00" y2="356" />
+            <line class="signature-mark__tick" x1="327.33" y1="350" x2="327.33" y2="356" />
+            <line class="signature-mark__tick" x1="337.67" y1="350" x2="337.67" y2="356" />
+            <line class="signature-mark__tick" x1="348.00" y1="350" x2="348.00" y2="356" />
+            <line class="signature-mark__tick" x1="358.33" y1="350" x2="358.33" y2="356" />
+            <line class="signature-mark__tick" x1="368.67" y1="350" x2="368.67" y2="356" />
+            <line class="signature-mark__tick" x1="379.00" y1="350" x2="379.00" y2="356" />
+            <line class="signature-mark__tick" x1="389.33" y1="350" x2="389.33" y2="356" />
+            <line class="signature-mark__tick" x1="399.67" y1="350" x2="399.67" y2="356" />
+            <line class="signature-mark__tick" x1="410.00" y1="350" x2="410.00" y2="364" />
+            <line class="signature-mark__tick" x1="420.33" y1="350" x2="420.33" y2="356" />
+            <line class="signature-mark__tick" x1="430.67" y1="350" x2="430.67" y2="356" />
+            <line class="signature-mark__tick" x1="441.00" y1="350" x2="441.00" y2="356" />
+            <line class="signature-mark__tick" x1="451.33" y1="350" x2="451.33" y2="356" />
+            <line class="signature-mark__tick" x1="461.67" y1="350" x2="461.67" y2="356" />
+            <line class="signature-mark__tick" x1="472.00" y1="350" x2="472.00" y2="356" />
+            <line class="signature-mark__tick" x1="482.33" y1="350" x2="482.33" y2="356" />
+            <line class="signature-mark__tick" x1="492.67" y1="350" x2="492.67" y2="356" />
+            <line class="signature-mark__tick" x1="503.00" y1="350" x2="503.00" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="513.33" y1="350" x2="513.33" y2="372" />
+            <line class="signature-mark__tick" x1="523.67" y1="350" x2="523.67" y2="356" />
+            <line class="signature-mark__tick" x1="534.00" y1="350" x2="534.00" y2="356" />
+            <line class="signature-mark__tick" x1="544.33" y1="350" x2="544.33" y2="356" />
+            <line class="signature-mark__tick" x1="554.67" y1="350" x2="554.67" y2="356" />
+            <line class="signature-mark__tick" x1="565.00" y1="350" x2="565.00" y2="356" />
+            <line class="signature-mark__tick" x1="575.33" y1="350" x2="575.33" y2="356" />
+            <line class="signature-mark__tick" x1="585.67" y1="350" x2="585.67" y2="356" />
+            <line class="signature-mark__tick" x1="596.00" y1="350" x2="596.00" y2="356" />
+            <line class="signature-mark__tick" x1="606.33" y1="350" x2="606.33" y2="356" />
+            <line class="signature-mark__tick" x1="616.67" y1="350" x2="616.67" y2="364" />
+            <line class="signature-mark__tick" x1="627.00" y1="350" x2="627.00" y2="356" />
+            <line class="signature-mark__tick" x1="637.33" y1="350" x2="637.33" y2="356" />
+            <line class="signature-mark__tick" x1="647.67" y1="350" x2="647.67" y2="356" />
+            <line class="signature-mark__tick" x1="658.00" y1="350" x2="658.00" y2="356" />
+            <line class="signature-mark__tick" x1="668.33" y1="350" x2="668.33" y2="356" />
+            <line class="signature-mark__tick" x1="678.67" y1="350" x2="678.67" y2="356" />
+            <line class="signature-mark__tick" x1="689.00" y1="350" x2="689.00" y2="356" />
+            <line class="signature-mark__tick" x1="699.33" y1="350" x2="699.33" y2="356" />
+            <line class="signature-mark__tick" x1="709.67" y1="350" x2="709.67" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="720.00" y1="350" x2="720.00" y2="372" />
+            <line class="signature-mark__tick" x1="730.33" y1="350" x2="730.33" y2="356" />
+            <line class="signature-mark__tick" x1="740.67" y1="350" x2="740.67" y2="356" />
+            <line class="signature-mark__tick" x1="751.00" y1="350" x2="751.00" y2="356" />
+            <line class="signature-mark__tick" x1="761.33" y1="350" x2="761.33" y2="356" />
+            <line class="signature-mark__tick" x1="771.67" y1="350" x2="771.67" y2="356" />
+            <line class="signature-mark__tick" x1="782.00" y1="350" x2="782.00" y2="356" />
+            <line class="signature-mark__tick" x1="792.33" y1="350" x2="792.33" y2="356" />
+            <line class="signature-mark__tick" x1="802.67" y1="350" x2="802.67" y2="356" />
+            <line class="signature-mark__tick" x1="813.00" y1="350" x2="813.00" y2="356" />
+            <line class="signature-mark__tick" x1="823.33" y1="350" x2="823.33" y2="364" />
+            <line class="signature-mark__tick" x1="833.67" y1="350" x2="833.67" y2="356" />
+            <line class="signature-mark__tick" x1="844.00" y1="350" x2="844.00" y2="356" />
+            <line class="signature-mark__tick" x1="854.33" y1="350" x2="854.33" y2="356" />
+            <line class="signature-mark__tick" x1="864.67" y1="350" x2="864.67" y2="356" />
+            <line class="signature-mark__tick" x1="875.00" y1="350" x2="875.00" y2="356" />
+            <line class="signature-mark__tick" x1="885.33" y1="350" x2="885.33" y2="356" />
+            <line class="signature-mark__tick" x1="895.67" y1="350" x2="895.67" y2="356" />
+            <line class="signature-mark__tick" x1="906.00" y1="350" x2="906.00" y2="356" />
+            <line class="signature-mark__tick" x1="916.33" y1="350" x2="916.33" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="926.67" y1="350" x2="926.67" y2="372" />
+            <line class="signature-mark__tick" x1="937.00" y1="350" x2="937.00" y2="356" />
+            <line class="signature-mark__tick" x1="947.33" y1="350" x2="947.33" y2="356" />
+            <line class="signature-mark__tick" x1="957.67" y1="350" x2="957.67" y2="356" />
+            <line class="signature-mark__tick" x1="968.00" y1="350" x2="968.00" y2="356" />
+            <line class="signature-mark__tick" x1="978.33" y1="350" x2="978.33" y2="356" />
+            <line class="signature-mark__tick" x1="988.67" y1="350" x2="988.67" y2="356" />
+            <line class="signature-mark__tick" x1="999.00" y1="350" x2="999.00" y2="356" />
+            <line class="signature-mark__tick" x1="1009.33" y1="350" x2="1009.33" y2="356" />
+            <line class="signature-mark__tick" x1="1019.67" y1="350" x2="1019.67" y2="356" />
+            <line class="signature-mark__tick" x1="1030.00" y1="350" x2="1030.00" y2="364" />
+            <line class="signature-mark__tick" x1="1040.33" y1="350" x2="1040.33" y2="356" />
+            <line class="signature-mark__tick" x1="1050.67" y1="350" x2="1050.67" y2="356" />
+            <line class="signature-mark__tick" x1="1061.00" y1="350" x2="1061.00" y2="356" />
+            <line class="signature-mark__tick" x1="1071.33" y1="350" x2="1071.33" y2="356" />
+            <line class="signature-mark__tick" x1="1081.67" y1="350" x2="1081.67" y2="356" />
+            <line class="signature-mark__tick" x1="1092.00" y1="350" x2="1092.00" y2="356" />
+            <line class="signature-mark__tick" x1="1102.33" y1="350" x2="1102.33" y2="356" />
+            <line class="signature-mark__tick" x1="1112.67" y1="350" x2="1112.67" y2="356" />
+            <line class="signature-mark__tick" x1="1123.00" y1="350" x2="1123.00" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="1133.33" y1="350" x2="1133.33" y2="372" />
+            <line class="signature-mark__tick" x1="1143.67" y1="350" x2="1143.67" y2="356" />
+            <line class="signature-mark__tick" x1="1154.00" y1="350" x2="1154.00" y2="356" />
+            <line class="signature-mark__tick" x1="1164.33" y1="350" x2="1164.33" y2="356" />
+            <line class="signature-mark__tick" x1="1174.67" y1="350" x2="1174.67" y2="356" />
+            <line class="signature-mark__tick" x1="1185.00" y1="350" x2="1185.00" y2="356" />
+            <line class="signature-mark__tick" x1="1195.33" y1="350" x2="1195.33" y2="356" />
+            <line class="signature-mark__tick" x1="1205.67" y1="350" x2="1205.67" y2="356" />
+            <line class="signature-mark__tick" x1="1216.00" y1="350" x2="1216.00" y2="356" />
+            <line class="signature-mark__tick" x1="1226.33" y1="350" x2="1226.33" y2="356" />
+            <line class="signature-mark__tick" x1="1236.67" y1="350" x2="1236.67" y2="364" />
+            <line class="signature-mark__tick" x1="1247.00" y1="350" x2="1247.00" y2="356" />
+            <line class="signature-mark__tick" x1="1257.33" y1="350" x2="1257.33" y2="356" />
+            <line class="signature-mark__tick" x1="1267.67" y1="350" x2="1267.67" y2="356" />
+            <line class="signature-mark__tick" x1="1278.00" y1="350" x2="1278.00" y2="356" />
+            <line class="signature-mark__tick" x1="1288.33" y1="350" x2="1288.33" y2="356" />
+            <line class="signature-mark__tick" x1="1298.67" y1="350" x2="1298.67" y2="356" />
+            <line class="signature-mark__tick" x1="1309.00" y1="350" x2="1309.00" y2="356" />
+            <line class="signature-mark__tick" x1="1319.33" y1="350" x2="1319.33" y2="356" />
+            <line class="signature-mark__tick" x1="1329.67" y1="350" x2="1329.67" y2="356" />
+            <line class="signature-mark__tick signature-mark__tick--major" x1="1340.00" y1="350" x2="1340.00" y2="372" />
+          </g>
+          <g class="signature-mark__numbers">
+            <text class="signature-mark__measure" x="100" y="402" text-anchor="middle">0</text>
+            <text class="signature-mark__measure" x="307" y="402" text-anchor="middle">20</text>
+            <text class="signature-mark__measure" x="513" y="402" text-anchor="middle">40</text>
+            <text class="signature-mark__measure" x="720" y="402" text-anchor="middle">60</text>
+            <text class="signature-mark__measure" x="927" y="402" text-anchor="middle">80</text>
+            <text class="signature-mark__measure" x="1133" y="402" text-anchor="middle">100</text>
+            <text class="signature-mark__measure" x="1340" y="402" text-anchor="middle">120</text>
+          </g>
+        </svg>
   </div>
 </footer>
 
@@ -1288,6 +1600,9 @@ html.tp-open { overflow: hidden; }
 <div class="cursor" data-cursor-dot aria-hidden="true"></div>
 <div class="cursor-ring" data-cursor-ring aria-hidden="true"><span data-cursor-label></span></div>
 
+<script>
+(function(){var e=`1.3.29`;function t(e,t,n){return Math.max(e,Math.min(t,n))}function n(e,t,n){return(1-n)*e+n*t}function r(e,t,r,i){return n(e,t,1-Math.exp(-r*i))}function i(e,t){return(e%t+t)%t}var a=class{isRunning=!1;value=0;from=0;to=0;currentTime=0;lerp;duration;easing;onUpdate;advance(e){if(!this.isRunning)return;let n=!1;if(this.duration&&this.easing){this.currentTime+=e;let r=t(0,this.currentTime/this.duration,1);n=r>=1;let i=n?1:this.easing(r);this.value=this.from+(this.to-this.from)*i}else this.lerp?(this.value=r(this.value,this.to,this.lerp*60,e),Math.abs(this.to-this.value)<.5&&(this.value=this.to,n=!0)):(this.value=this.to,n=!0);n&&this.stop(),this.onUpdate?.(this.value,n)}stop(){this.isRunning=!1}fromTo(e,t,{lerp:n,duration:r,easing:i,onStart:a,onUpdate:o}){this.from=this.value=e,this.to=t,this.lerp=n,this.duration=r,this.easing=i,this.currentTime=0,this.isRunning=!0,a?.(),this.onUpdate=o}};function o(e,t){let n;return function(...r){clearTimeout(n),n=setTimeout(()=>{n=void 0,e.apply(this,r)},t)}}var s=class{wrapper;content;width=0;height=0;scrollHeight=0;scrollWidth=0;debouncedResize;wrapperResizeObserver;contentResizeObserver;constructor(e,t,{autoResize:n=!0,debounce:r=250}={}){this.wrapper=e,this.content=t,n&&(this.debouncedResize=o(this.resize,r),this.wrapper instanceof Window?window.addEventListener(`resize`,this.debouncedResize):(this.wrapperResizeObserver=new ResizeObserver(this.debouncedResize),this.wrapperResizeObserver.observe(this.wrapper)),this.contentResizeObserver=new ResizeObserver(this.debouncedResize),this.contentResizeObserver.observe(this.content)),this.resize()}destroy(){this.wrapperResizeObserver?.disconnect(),this.contentResizeObserver?.disconnect(),this.wrapper===window&&this.debouncedResize&&window.removeEventListener(`resize`,this.debouncedResize)}resize=()=>{this.onWrapperResize(),this.onContentResize()};onWrapperResize=()=>{this.wrapper instanceof Window?(this.width=window.innerWidth,this.height=window.innerHeight):(this.width=this.wrapper.clientWidth,this.height=this.wrapper.clientHeight)};onContentResize=()=>{this.wrapper instanceof Window?(this.scrollHeight=this.content.scrollHeight,this.scrollWidth=this.content.scrollWidth):(this.scrollHeight=this.wrapper.scrollHeight,this.scrollWidth=this.wrapper.scrollWidth)};get limit(){return{x:this.scrollWidth-this.width,y:this.scrollHeight-this.height}}},c=class{events={};emit(e,...t){let n=this.events[e]||[];for(let e=0,r=n.length;e<r;e++)n[e]?.(...t)}on(e,t){return this.events[e]?this.events[e].push(t):this.events[e]=[t],()=>{this.events[e]=this.events[e]?.filter(e=>t!==e)}}off(e,t){this.events[e]=this.events[e]?.filter(e=>t!==e)}destroy(){this.events={}}};let l={passive:!1};function u(e,t){return e===1?16.666666666666668:e===2?t:1}var d=class{element;options;touchStart={x:0,y:0};lastDelta={x:0,y:0};window={width:0,height:0};emitter=new c;constructor(e,t={wheelMultiplier:1,touchMultiplier:1}){this.element=e,this.options=t,window.addEventListener(`resize`,this.onWindowResize),this.onWindowResize(),this.element.addEventListener(`wheel`,this.onWheel,l),this.element.addEventListener(`touchstart`,this.onTouchStart,l),this.element.addEventListener(`touchmove`,this.onTouchMove,l),this.element.addEventListener(`touchend`,this.onTouchEnd,l)}on(e,t){return this.emitter.on(e,t)}destroy(){this.emitter.destroy(),window.removeEventListener(`resize`,this.onWindowResize),this.element.removeEventListener(`wheel`,this.onWheel,l),this.element.removeEventListener(`touchstart`,this.onTouchStart,l),this.element.removeEventListener(`touchmove`,this.onTouchMove,l),this.element.removeEventListener(`touchend`,this.onTouchEnd,l)}onTouchStart=e=>{let{clientX:t,clientY:n}=e.targetTouches?e.targetTouches[0]:e;this.touchStart.x=t,this.touchStart.y=n,this.lastDelta={x:0,y:0},this.emitter.emit(`scroll`,{deltaX:0,deltaY:0,event:e})};onTouchMove=e=>{let{clientX:t,clientY:n}=e.targetTouches?e.targetTouches[0]:e,r=-(t-this.touchStart.x)*this.options.touchMultiplier,i=-(n-this.touchStart.y)*this.options.touchMultiplier;this.touchStart.x=t,this.touchStart.y=n,this.lastDelta={x:r,y:i},this.emitter.emit(`scroll`,{deltaX:r,deltaY:i,event:e})};onTouchEnd=e=>{this.emitter.emit(`scroll`,{deltaX:this.lastDelta.x,deltaY:this.lastDelta.y,event:e})};onWheel=e=>{let{deltaX:t,deltaY:n,deltaMode:r}=e,i=u(r,this.window.width),a=u(r,this.window.height);t*=i,n*=a,t*=this.options.wheelMultiplier,n*=this.options.wheelMultiplier,this.emitter.emit(`scroll`,{deltaX:t,deltaY:n,event:e})};onWindowResize=()=>{this.window={width:window.innerWidth,height:window.innerHeight}}};let f=e=>Math.min(1,1.001-2**(-10*e)),p=/* @__PURE__ */ new WeakMap;var m=class n{_isScrolling=!1;_isStopped=!1;_isLocked=!1;_preventNextNativeScrollEvent=!1;_resetVelocityTimeout=null;_rafId=null;_isDraggingSelection=!1;nestedInstances=/* @__PURE__ */ new Set;_nestedSweepFrame=0;_isAdopted=!1;reducedMotionMediaQuery=window.matchMedia(`(prefers-reduced-motion: reduce)`);isTouching;isIos;time=0;userData={};lastVelocity=0;velocity=0;direction=0;options;targetScroll;animatedScroll;animate=new a;emitter=new c;dimensions;virtualScroll;static get(e){return p.get(e)}constructor({wrapper:t=window,content:n=document.documentElement,eventsTarget:r=t,smoothWheel:i=!0,syncTouch:a=!1,syncTouchLerp:o=.075,touchInertiaExponent:c=1.7,duration:l,easing:u,lerp:m=.1,infinite:h=!1,orientation:g=`vertical`,gestureOrientation:_=g===`horizontal`?`both`:`vertical`,touchMultiplier:v=1,wheelMultiplier:y=1,autoResize:b=!0,prevent:x,virtualScroll:S,overscroll:C=!0,autoRaf:w=!1,anchors:T=!1,autoToggle:E=!1,allowNestedScroll:D=!1,__experimental__naiveDimensions:O=!1,naiveDimensions:k=O,stopInertiaOnNavigate:A=!1,respectReducedMotion:j=!0}={}){window.lenisVersion=e,window.lenis||(window.lenis={}),window.lenis.version=e,g===`horizontal`&&(window.lenis.horizontal=!0),a===!0&&(window.lenis.touch=!0),this.isIos=/(iPad|iPhone|iPod)/g.test(navigator.userAgent),t&&t!==document.documentElement||(t=window),typeof l==`number`&&typeof u!=`function`?u=f:typeof u==`function`&&typeof l!=`number`&&(l=1),this.options={wrapper:t,content:n,eventsTarget:r,smoothWheel:i,syncTouch:a,syncTouchLerp:o,touchInertiaExponent:c,duration:l,easing:u,lerp:m,infinite:h,gestureOrientation:_,orientation:g,touchMultiplier:v,wheelMultiplier:y,autoResize:b,prevent:x,virtualScroll:S,overscroll:C,autoRaf:w,anchors:T,autoToggle:E,allowNestedScroll:D,naiveDimensions:k,stopInertiaOnNavigate:A,respectReducedMotion:j},this.dimensions=new s(t,n,{autoResize:b}),this.updateClassName(),this.targetScroll=this.animatedScroll=this.actualScroll,this.options.wrapper.addEventListener(`scroll`,this.onNativeScroll),this.options.wrapper.addEventListener(`scrollend`,this.onScrollEnd,{capture:!0}),(this.options.anchors||this.options.stopInertiaOnNavigate)&&this.options.wrapper.addEventListener(`click`,this.onClick),this.options.wrapper.addEventListener(`pointerdown`,this.onPointerDown),this.virtualScroll=new d(r,{touchMultiplier:v,wheelMultiplier:y}),this.virtualScroll.on(`scroll`,this.onVirtualScroll),this.options.autoToggle&&(this.checkOverflow(),this.rootElement.addEventListener(`transitionend`,this.onTransitionEnd)),p.set(this.rootElement,this),this.options.autoRaf&&(this._rafId=requestAnimationFrame(this.raf))}destroy(){for(let e of this.nestedInstances)e.destroy();this.nestedInstances.clear(),p.get(this.rootElement)===this&&p.delete(this.rootElement),this.emitter.destroy(),this._resetVelocityTimeout!==null&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this.options.wrapper.removeEventListener(`scroll`,this.onNativeScroll),this.options.wrapper.removeEventListener(`scrollend`,this.onScrollEnd,{capture:!0}),this.options.wrapper.removeEventListener(`pointerdown`,this.onPointerDown),(this.options.anchors||this.options.stopInertiaOnNavigate)&&this.options.wrapper.removeEventListener(`click`,this.onClick),this.options.autoToggle&&this.rootElement.removeEventListener(`transitionend`,this.onTransitionEnd),this.virtualScroll.destroy(),this.dimensions.destroy(),this.cleanUpClassName(),this._rafId&&cancelAnimationFrame(this._rafId)}on(e,t){return this.emitter.on(e,t)}off(e,t){return this.emitter.off(e,t)}onScrollEnd=e=>{e instanceof CustomEvent||(this.isScrolling===`smooth`||this.isScrolling===!1)&&e.stopPropagation()};dispatchScrollendEvent=()=>{this.options.wrapper.dispatchEvent(new CustomEvent(`scrollend`,{bubbles:this.options.wrapper===window,detail:{lenisScrollEnd:!0}}))};get overflow(){let e=this.isHorizontal?`overflow-x`:`overflow-y`;return getComputedStyle(this.rootElement)[e]}checkOverflow(){[`hidden`,`clip`].includes(this.overflow)?this.internalStop():this.internalStart()}onTransitionEnd=e=>{e.propertyName?.includes(`overflow`)&&e.target===this.rootElement&&this.checkOverflow()};setScroll(e){this.isHorizontal?this.options.wrapper.scrollTo({left:e,behavior:`instant`}):this.options.wrapper.scrollTo({top:e,behavior:`instant`})}onClick=e=>{let t=e.composedPath().filter(e=>e instanceof HTMLAnchorElement&&e.href).map(e=>new URL(e.href)),n=new URL(window.location.href);if(this.options.anchors){let e=t.find(e=>n.host===e.host&&n.pathname===e.pathname&&e.hash);if(e){let t=typeof this.options.anchors==`object`&&this.options.anchors?this.options.anchors:void 0,n=decodeURIComponent(e.hash);this.scrollTo(n,t);return}}this.options.stopInertiaOnNavigate&&t.some(e=>n.host===e.host&&n.pathname!==e.pathname)&&this.reset()};onPointerDown=e=>{e.button===1&&this.reset()};isTouchOnSelectionHandle(e){let t=window.getSelection();if(!t||t.isCollapsed||t.rangeCount===0)return!1;let n=e.targetTouches[0]??e.changedTouches[0];if(!n)return!1;let r=t.getRangeAt(0).getClientRects();if(r.length===0)return!1;let i=r[0],a=r[r.length-1],o=Math.hypot(n.clientX-i.left,n.clientY-i.top)<=40,s=Math.hypot(n.clientX-a.right,n.clientY-a.bottom)<=40;return o||s}onVirtualScroll=e=>{if(typeof this.options.virtualScroll==`function`&&this.options.virtualScroll(e)===!1)return;let{deltaX:t,deltaY:n,event:r}=e;if(this.emitter.emit(`virtual-scroll`,{deltaX:t,deltaY:n,event:r}),r.ctrlKey||r.lenisStopPropagation)return;let i=r.type.includes(`touch`),a=r.type.includes(`wheel`);if(i&&this.isIos&&(r.type===`touchstart`&&(this._isDraggingSelection=this.isTouchOnSelectionHandle(r)),this._isDraggingSelection)){r.type===`touchend`&&(this._isDraggingSelection=!1);return}this.isTouching=r.type===`touchstart`||r.type===`touchmove`;let o=t===0&&n===0;if(this.options.syncTouch&&i&&r.type===`touchstart`&&o&&!this.isStopped&&!this.isLocked){this.reset();return}let s=this.options.gestureOrientation===`vertical`&&n===0||this.options.gestureOrientation===`horizontal`&&t===0,c=this.options.allowNestedScroll===`smooth`;if(o||s&&!c)return;let l=Math.abs(t)>=Math.abs(n)?`horizontal`:`vertical`;if(this._isAdopted&&l!==(this.isHorizontal?`horizontal`:`vertical`))return;let u=r.composedPath();u=u.slice(0,u.indexOf(this.rootElement));let d=this.options.prevent,f=e=>typeof d==`function`&&d?.(e)||e.hasAttribute?.(`data-lenis-prevent`)||l===`vertical`&&e.hasAttribute?.(`data-lenis-prevent-vertical`)||l===`horizontal`&&e.hasAttribute?.(`data-lenis-prevent-horizontal`)||i&&e.hasAttribute?.(`data-lenis-prevent-touch`)||a&&e.hasAttribute?.(`data-lenis-prevent-wheel`),p=u.find(e=>e instanceof HTMLElement&&(f(e)||this.options.allowNestedScroll&&this.hasNestedScroll(e,{deltaX:t,deltaY:n})));if(p){c&&(a&&this.options.smoothWheel||i&&this.options.syncTouch)&&!u.slice(u.indexOf(p)).some(e=>e instanceof HTMLElement&&f(e))&&this.isNestedAdoptable(p)&&this.adoptNestedScroller(p,e);return}if(s)return;if(this.isStopped||this.isLocked){r.cancelable&&r.preventDefault();return}if(!(this.options.syncTouch&&i||this.options.smoothWheel&&a)){this.isScrolling=`native`,this.animate.stop(),this.settleNativeScrollLater(),r.lenisStopPropagation=!0;return}let m=n;this.options.gestureOrientation===`both`?m=Math.abs(n)>Math.abs(t)?n:t:this.options.gestureOrientation===`horizontal`&&(m=t),(!this.options.overscroll||this.options.infinite||this.options.wrapper!==window&&this.limit>0&&(this.animatedScroll>0&&this.animatedScroll<this.limit||this.animatedScroll===0&&(this._isAdopted?m:n)>0||this.animatedScroll===this.limit&&(this._isAdopted?m:n)<0))&&(r.lenisStopPropagation=!0),r.cancelable&&r.preventDefault();let h=i&&this.options.syncTouch,g=i&&r.type===`touchend`;g&&(m=Math.sign(m)*Math.abs(this.velocity)**this.options.touchInertiaExponent),this.scrollTo(this.targetScroll+m,{programmatic:!1,...h?{lerp:g?this.options.syncTouchLerp:1}:{lerp:this.options.lerp,duration:this.options.duration,easing:this.options.easing}})};resize(){this.sweepNestedInstances(),this.dimensions.resize(),this.animatedScroll=this.targetScroll=this.actualScroll,this.emit()}emit(){this.emitter.emit(`scroll`,this)}onNativeScroll=()=>{if(this._resetVelocityTimeout!==null&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this._preventNextNativeScrollEvent)this._preventNextNativeScrollEvent=!1;else if(this.isScrolling===!1||this.isScrolling===`native`){let e=this.animatedScroll;this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity,this.velocity=this.animatedScroll-e,this.direction=Math.sign(this.animatedScroll-e),this.isStopped||(this.isScrolling=`native`),this.emit(),this.settleNativeScrollLater()}};settleNativeScrollLater(){this._resetVelocityTimeout!==null&&clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=setTimeout(()=>{this._resetVelocityTimeout=null,this.isScrolling!==`smooth`&&(this.isScrolling!==!1||this.velocity!==0)&&(this.lastVelocity=this.velocity,this.velocity=0,this.isScrolling=!1,this.emit())},400)}reset(){this.isLocked=!1,this.isScrolling=!1,this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity=0,this.animate.stop()}start(){this.isStopped&&(this.options.autoToggle?this.rootElement.style.removeProperty(`overflow`):this.internalStart())}internalStart(){this.isStopped&&(this.reset(),this.isStopped=!1,this.emit())}stop(){this.isStopped||(this.options.autoToggle?this.rootElement.style.setProperty(`overflow`,`clip`):this.internalStop())}internalStop(){this.isStopped||(this.reset(),this.isStopped=!0,this.emit())}raf=e=>{let t=e-(this.time||e);if(this.time=e,this.animate.advance(t*.001),this.nestedInstances.size>0){for(let t of this.nestedInstances)t.raf(e);++this._nestedSweepFrame>=60&&(this._nestedSweepFrame=0,this.sweepNestedInstances())}this.options.autoRaf&&(this._rafId=requestAnimationFrame(this.raf))};scrollTo(e,{offset:n=0,immediate:r=!1,lock:i=!1,programmatic:a=!0,lerp:o=a?this.options.lerp:void 0,duration:s=a?this.options.duration:void 0,easing:c=a?this.options.easing:void 0,onStart:l,onComplete:u,force:d=!1,userData:p}={}){if(this.prefersReducedMotion&&(a?r=!0:(o=1,s=void 0,c=void 0)),(this.isStopped||this.isLocked)&&!d)return;let m=e,h=n;if(typeof m==`string`&&[`top`,`left`,`start`,`#`].includes(m))m=0;else if(typeof m==`string`&&[`bottom`,`right`,`end`].includes(m))m=this.limit;else{let e=null;if(typeof m==`string`?(e=m.startsWith(`#`)?document.getElementById(m.slice(1)):document.querySelector(m),e||(m===`#top`?m=0:console.warn(`Lenis: Target not found`,m))):m instanceof Element&&(e=m),e){if(this.options.wrapper!==window){let e=this.rootElement.getBoundingClientRect();h-=this.isHorizontal?e.left:e.top}let t=e.getBoundingClientRect(),n=getComputedStyle(e),r=this.isHorizontal?Number.parseFloat(n.scrollMarginLeft):Number.parseFloat(n.scrollMarginTop),i=getComputedStyle(this.rootElement),a=this.isHorizontal?Number.parseFloat(i.scrollPaddingLeft):Number.parseFloat(i.scrollPaddingTop);m=(this.isHorizontal?t.left:t.top)+this.animatedScroll-(Number.isNaN(r)?0:r)-(Number.isNaN(a)?0:a)}}if(typeof m==`number`){if(m+=h,this.options.infinite){if(a){this.targetScroll=this.animatedScroll=this.scroll;let e=m-this.animatedScroll;e>this.limit/2?m-=this.limit:e<-this.limit/2&&(m+=this.limit)}}else m=t(0,m,this.limit);m===this.targetScroll?(l?.(this),u?.(this)):(this.userData=p??{},r?(this.animatedScroll=this.targetScroll=m,this.setScroll(this.scroll),this.reset(),this.preventNextNativeScrollEvent(),this.emit(),u?.(this),this.userData={},requestAnimationFrame(()=>{this.dispatchScrollendEvent()})):(a||(this.targetScroll=m),typeof s==`number`&&typeof c!=`function`?c=f:typeof c==`function`&&typeof s!=`number`&&(s=1),this.animate.fromTo(this.animatedScroll,m,{duration:s,easing:c,lerp:o,onStart:()=>{i&&(this.isLocked=!0),this.isScrolling=`smooth`,l?.(this)},onUpdate:(e,t)=>{this.isScrolling=`smooth`,this.lastVelocity=this.velocity,this.velocity=e-this.animatedScroll,this.direction=Math.sign(this.velocity),this.animatedScroll=e,this.setScroll(this.scroll),a&&(this.targetScroll=e),t||this.emit(),t&&(this.reset(),this.emit(),u?.(this),this.userData={},requestAnimationFrame(()=>{this.dispatchScrollendEvent()}),this.preventNextNativeScrollEvent())}})))}}preventNextNativeScrollEvent(){this._preventNextNativeScrollEvent=!0,requestAnimationFrame(()=>{this._preventNextNativeScrollEvent=!1})}sweepNestedInstances(){for(let e of this.nestedInstances)e.rootElement.isConnected||(this.nestedInstances.delete(e),e.destroy())}isNestedAdoptable(e){return!(p.has(e)||e instanceof HTMLInputElement||e instanceof HTMLTextAreaElement||e instanceof HTMLSelectElement||e.isContentEditable)}adoptNestedScroller(e,t){let r=getComputedStyle(e),i=[`auto`,`overlay`,`scroll`].includes(r.overflowX)&&e.scrollWidth>e.clientWidth,a=[`auto`,`overlay`,`scroll`].includes(r.overflowY)&&e.scrollHeight>e.clientHeight,o=i&&!a?`horizontal`:`vertical`,s=window.lenis?.horizontal,c=new n({wrapper:e,content:e.firstElementChild??e,eventsTarget:e,orientation:o,gestureOrientation:o,smoothWheel:this.options.smoothWheel,syncTouch:this.options.syncTouch,syncTouchLerp:this.options.syncTouchLerp,touchInertiaExponent:this.options.touchInertiaExponent,duration:this.options.duration,easing:this.options.easing,lerp:this.options.lerp,touchMultiplier:this.options.touchMultiplier,wheelMultiplier:this.options.wheelMultiplier,autoResize:this.options.autoResize,prevent:this.options.prevent,overscroll:this.options.overscroll,allowNestedScroll:this.options.allowNestedScroll,naiveDimensions:this.options.naiveDimensions,respectReducedMotion:this.options.respectReducedMotion,infinite:!1,anchors:!1,autoToggle:!1,stopInertiaOnNavigate:!1,autoRaf:!1});c._isAdopted=!0,window.lenis&&(window.lenis.horizontal=s),this.nestedInstances.add(c),t.event.type.includes(`touch`)&&(c.virtualScroll.touchStart.x=this.virtualScroll.touchStart.x,c.virtualScroll.touchStart.y=this.virtualScroll.touchStart.y,c.virtualScroll.lastDelta.x=this.virtualScroll.lastDelta.x,c.virtualScroll.lastDelta.y=this.virtualScroll.lastDelta.y),c.onVirtualScroll(t)}hasNestedScroll(e,{deltaX:t,deltaY:n}){let r=Date.now();e._lenis||={};let i=e._lenis,a,o,s,c,l,u,d,f,p,m;if(r-(i.time??0)>2e3){i.time=Date.now();let t=window.getComputedStyle(e);if(i.computedStyle=t,a=[`auto`,`overlay`,`scroll`].includes(t.overflowX),o=[`auto`,`overlay`,`scroll`].includes(t.overflowY),l=[`auto`].includes(t.overscrollBehaviorX),u=[`auto`].includes(t.overscrollBehaviorY),i.hasOverflowX=a,i.hasOverflowY=o,!(a||o))return!1;d=e.scrollWidth,f=e.scrollHeight,p=e.clientWidth,m=e.clientHeight,s=d>p,c=f>m,i.isScrollableX=s,i.isScrollableY=c,i.scrollWidth=d,i.scrollHeight=f,i.clientWidth=p,i.clientHeight=m,i.hasOverscrollBehaviorX=l,i.hasOverscrollBehaviorY=u}else s=i.isScrollableX,c=i.isScrollableY,a=i.hasOverflowX,o=i.hasOverflowY,d=i.scrollWidth,f=i.scrollHeight,p=i.clientWidth,m=i.clientHeight,l=i.hasOverscrollBehaviorX,u=i.hasOverscrollBehaviorY;if(!(a&&s||o&&c))return!1;let h=Math.abs(t)>=Math.abs(n)?`horizontal`:`vertical`,g,_,v,y,b,x;if(h===`horizontal`)g=Math.round(e.scrollLeft),_=d-p,v=t,y=a,b=s,x=l;else if(h===`vertical`)g=Math.round(e.scrollTop),_=f-m,v=n,y=o,b=c,x=u;else return!1;return!x&&(g>=_||g<=0)||(v>0?g<_:g>0)&&y&&b}get rootElement(){return this.options.wrapper===window?document.documentElement:this.options.wrapper}get limit(){return this.options.naiveDimensions?this.isHorizontal?this.rootElement.scrollWidth-this.rootElement.clientWidth:this.rootElement.scrollHeight-this.rootElement.clientHeight:this.dimensions.limit[this.isHorizontal?`x`:`y`]}get isHorizontal(){return this.options.orientation===`horizontal`}get actualScroll(){let e=this.options.wrapper;return this.isHorizontal?e.scrollX??e.scrollLeft:e.scrollY??e.scrollTop}get scroll(){return this.options.infinite?i(this.animatedScroll,this.limit):this.animatedScroll}get progress(){return this.limit===0?1:this.scroll/this.limit}get isScrolling(){return this._isScrolling}set isScrolling(e){this._isScrolling!==e&&(this._isScrolling=e,this.updateClassName())}get isStopped(){return this._isStopped}set isStopped(e){this._isStopped!==e&&(this._isStopped=e,this.updateClassName())}get isLocked(){return this._isLocked}set isLocked(e){this._isLocked!==e&&(this._isLocked=e,this.updateClassName())}get isSmooth(){return this.isScrolling===`smooth`}get prefersReducedMotion(){return this.options.respectReducedMotion&&this.reducedMotionMediaQuery.matches}get className(){let e=`lenis`;return this.options.autoToggle&&(e+=` lenis-autoToggle`),this.isStopped&&(e+=` lenis-stopped`),this.isLocked&&(e+=` lenis-locked`),this.isScrolling&&(e+=` lenis-scrolling`),this.isScrolling===`smooth`&&(e+=` lenis-smooth`),e}updateClassName(){this.cleanUpClassName(),this.className.split(` `).forEach(e=>{this.rootElement.classList.add(e)})}cleanUpClassName(){for(let e of Array.from(this.rootElement.classList))(e===`lenis`||e.startsWith(`lenis-`))&&this.rootElement.classList.remove(e)}};globalThis.Lenis=m,globalThis.Lenis.prototype=m.prototype})();
+</script>
 <script>
 /* ─────────────────────────────────────────────────────────────
    ABHIJEET KANASE — page behaviour (v7 · one loop)
@@ -1368,6 +1683,13 @@ html.tp-open { overflow: hidden; }
      scroll.velocity px/s (signed, smoothed) · scroll.energy 0…1 from |velocity|      */
   const loop = { fns: new Set(), add(fn) { this.fns.add(fn); }, remove(fn) { this.fns.delete(fn); } };
   const scroll = { y: scrollY, smooth: scrollY, velocity: 0, energy: 0, progress: 0, max: 1, vh: innerHeight, vw: innerWidth };
+
+  // Lenis is optional and shares this page loop; if it is missing or motion is reduced,
+  // native scrolling stays fully functional with no extra RAF.
+  const createLenis = () => (!reduce && typeof window.Lenis === 'function')
+    ? new window.Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true, syncTouch: false, anchors: true, stopInertiaOnNavigate: true })
+    : null;
+  let lenis = createLenis();
 
   /* document offsets are measured once per layout change, never per frame → the loop performs no layout reads */
   const docTop = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
@@ -1499,6 +1821,7 @@ html.tp-open { overflow: hidden; }
   function frame(now) {
     let dt = (now - last) / 1000; last = now;
     if (dt > 0.05) dt = 0.05; if (dt < 0.001) dt = 0.001;      // a hidden tab resumes without a jump
+    lenis?.raf(now);                                              // Lenis shares the one existing animation frame
     // READ (no layout reads: scrollY only)
     const y = scrollY;
     const v = (y - scroll.y) / dt;
@@ -1525,7 +1848,10 @@ html.tp-open { overflow: hidden; }
     els.forEach((el) => io.observe(el));
   };
   const isIn = (el) => el.classList.add('is-in');
-  once($$('[data-reveal]'), isIn);
+  once($$('[data-reveal]'), (el) => {
+    isIn(el);
+    if (el.matches('.signature-mark')) html.classList.add('footer-seen');
+  });
   once($$('[data-split]'), isIn, { rootMargin: '0px 0px -18% 0px', threshold: 0.1 });
   once($$('[data-depth]'), isIn, { threshold: 0.2 });          // a state hook only (the index card's circle draws on it); the pose comes from the loop
 
@@ -1648,87 +1974,21 @@ html.tp-open { overflow: hidden; }
     });
   });
   const top = $('[data-top]');
-  if (top) top.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', '#orbit'); });
+  if (top) top.addEventListener('click', (e) => { e.preventDefault(); if (lenis) lenis.scrollTo(0); else scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', '#orbit'); });
 
   /* ───────────── the red pen (a toy, not a service) ───────────── */
-  const RULES = [
-    ['for the modern consumer', 'for you'], ['for modern consumers', 'for you'], ['for businesses of all sizes', 'for everyone'],
-    ['of all sizes', ''], ['in order to', 'to'], ['state-of-the-art', 'new'], ['cutting-edge', 'new'], ['cutting edge', 'new'],
-    ['best-in-class', 'good'], ['best in class', 'good'], ['world-class', 'good'], ['world class', 'good'], ['next-generation', 'new'], ['next generation', 'new'], ['next-gen', 'new'],
-    ['end-to-end', ''], ['going forward', ''], ['at scale', ''], ['a wide range of', ''], ['the future of', ''], ['one-stop shop', 'place'],
-    ['game-changing', 'new'], ['data-driven', ''], ['ai-powered', ''], ['industry-leading', 'good'], ['mission-critical', 'important'],
-    ['value-added', ''], ['customer-centric', ''], ['user-centric', ''], ['purpose-built', 'built'], ['designed to', 'to'],
-    ['seamlessly', ''], ['seamless', ''], ['synergies', 'teamwork'], ['synergy', 'teamwork'], ['solutions', ''], ['solution', ''],
-    ['innovative', ''], ['innovations', 'ideas'], ['innovation', 'ideas'], ['innovate', 'invent'], ['empowering', 'helping'], ['empowers', 'helps'], ['empower', 'help'],
-    ['leveraging', 'using'], ['leverages', 'uses'], ['leverage', 'use'], ['utilizing', 'using'], ['utilising', 'using'], ['utilize', 'use'], ['utilise', 'use'],
-    ['passionate about', 'good at'], ['passionate', ''], ['passion', 'care'], ['disruptive', 'new'], ['disrupting', 'changing'], ['disrupt', 'change'],
-    ['revolutionary', 'new'], ['revolutionize', 'change'], ['revolutionise', 'change'], ['holistic', 'whole'], ['robust', 'solid'], ['scalable', ''],
-    ['ecosystem', ''], ['journeys', 'ways'], ['journey', 'way'], ['unlocking', 'getting'], ['unlock', 'get'], ['elevating', 'lifting'], ['elevate', 'lift'],
-    ['streamlining', 'simplifying'], ['streamline', 'simplify'], ['optimizing', 'improving'], ['optimising', 'improving'], ['optimize', 'improve'], ['optimise', 'improve'],
-    ['transforming', 'changing'], ['transformative', ''], ['transformation', 'change'], ['transform', 'change'], ['experiences', 'things'], ['experience', ''],
-    ['consumers', 'people'], ['customers', 'people'], ['individuals', 'people'], ['stakeholders', 'people'], ['enterprises', 'companies'], ['organizations', 'companies'], ['organisations', 'companies'],
-    ['dynamic', ''], ['premium', 'good'], ['bespoke', 'custom'], ['tailored', 'custom'], ['comprehensive', 'full'], ['facilitate', 'help'], ['enabling', 'letting'], ['enable', 'let'],
-    ['reimagining', 'rethinking'], ['reimagine', 'rethink'], ['redefining', 'changing'], ['redefine', 'change'], ['agile', 'quick'],
-    ['effortlessly', 'easily'], ['effortless', 'easy'], ['frictionless', 'easy'], ['intuitive', 'simple'], ['powerful', ''], ['truly', ''], ['very', ''], ['really', ''], ['simply', ''],
-  ];
-  const SPECIAL = [
-    ['passion', 'passion is not a flavour.'], ['seamless', 'nothing is seamless. things have seams; that’s how they’re made.'],
-    ['synerg', 'synergy is what people say when they mean “we talked”.'], ['solution', 'nobody has ever wanted a solution. they wanted the problem gone.'],
-    ['journey', 'it’s a checkout, not a journey.'], ['empower', 'you can’t empower anyone with a tagline.'], ['innovat', '“innovative” is a claim. show me the thing.'],
-    ['leverage', '“leverage” is a noun that wandered.'], ['experience', 'everything is an experience. that’s why the word means nothing.'],
-  ];
-  const FALLBACK = ['Say what it does. Then stop.', 'It works. That’s the whole pitch.', 'Cheaper. Faster. Yours.', 'Less of this. More of what you meant.', 'We do the thing. Well.'];
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  function redPen(input) {
-    let s = ' ' + input.trim().replace(/\s+/g, ' ') + ' ', killed = 0;
-    const low = input.toLowerCase();
-    for (const [from, to] of RULES) {
-      const re = new RegExp(`(?<![\\w-])${esc(from)}(?![\\w-])${to === '' ? ',?' : ''}`, 'gi');
-      s = s.replace(re, () => { killed++; return to; });
-    }
-    s = s.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/([,.;:!?]){2,}/g, '$1')
-      .replace(/\b(and|of|for|with|to|the|a|an|our|your|their|that|which|through|by|in|on)\s+\1\b/gi, '$1')
-      .replace(/^[\s,.;:!?-]+|[\s,.;:!?-]+$/g, '')
-      .replace(/\b(a) (?=[aeiou])/gi, 'an ').replace(/\b(an) (?=[^aeiou\s])/gi, 'a ')
-      .replace(/\s+(and|of|for|with|to|the|a|an|our|your|their|that|which|through|by|in|on)$/i, '')
-      .replace(/^(and|of|for|with|to|that|which|through|by)\s+/i, '')
-      .replace(/\b(deliver|provide|offer|create|build|make|ship|delivering|providing|offering|creating|building|making|shipping)\s+(good|new|easy|simple|solid)$/i, '$1 $2 work');
-    const words = s.split(' ').filter(Boolean);
-    const gutted = killed > 0 && (words.length < 3 || killed >= words.length);
-    const fallback = gutted || words.length < 2 || words.every((w) => /^(and|of|for|with|to|the|a|an|our|your|their|we|are|is|it)$/i.test(w));
-    let out = fallback ? FALLBACK[(input.length + killed) % FALLBACK.length] : s.charAt(0).toUpperCase() + s.slice(1);
-    if (!/[.!?]$/.test(out)) out += '.';
-    let note = '';
-    if (killed === 0 && !fallback) note = 'note: clean. either you’re good, or you’re already a client.';
-    else {
-      const sp = SPECIAL.find(([k]) => low.includes(k));
-      const kept = fallback ? 0 : words.length;
-      note = fallback
-        ? `note: ${killed} ${killed === 1 ? 'word' : 'words'} killed. nothing survived, so I wrote you a new one.` + (sp ? ` ${sp[1]}` : '')
-        : `note: ${killed} ${killed === 1 ? 'word' : 'words'} killed, ${kept} kept.` + (sp ? ` ${sp[1]}` : ' that’s the job.');
-    }
-    return { out, note };
-  }
-
-  const form = $('[data-redpen]');
-  if (form) form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const inp = $('#redpen-input', form), before = $('[data-redpen-before]', form), after = $('[data-redpen-after]', form), note = $('[data-redpen-note]', form);
-    const val = inp.value.trim(); if (!val) return;
-    const { out, note: n } = redPen(val);
-    form.classList.remove('is-inked'); before.classList.remove('is-struck');
-    before.textContent = val; after.textContent = out; note.textContent = n;
-    void before.offsetWidth;                                     // commit the un-struck state as the transition start
-    before.classList.add('is-struck'); form.classList.add('is-inked');   // the strike lands now, the line inks .5 s later (CSS delay)
-  });
-
   /* ───────────── boot ───────────── */
   html.classList.add('is-loaded');
   // if the scene never booted (script blocked, threw, reduced motion) the stage's captioned grid must show
   const sceneCheck = () => { const st = $('[data-stage]'); if (st && !st.classList.contains('is-3d')) html.classList.add('no-scene'); };
   if (document.readyState === 'complete') sceneCheck(); else addEventListener('load', sceneCheck);
-  mqReduce.addEventListener('change', (e) => { reduce = e.matches; html.classList.toggle('no-scene', reduce); document.dispatchEvent(new CustomEvent('motion:reduce', { detail: reduce })); });
+  mqReduce.addEventListener('change', (e) => {
+    reduce = e.matches;
+    if (reduce) { lenis?.destroy(); lenis = null; }
+    else if (!lenis) lenis = createLenis();
+    html.classList.toggle('no-scene', reduce);
+    document.dispatchEvent(new CustomEvent('motion:reduce', { detail: reduce }));
+  });
 
   /* the seam motion.js plugs into: one loop, one scroll state, one measurer */
   window.AK = Object.freeze({ loop, scroll, measure: queueMeasure, get reduce() { return reduce; }, finePointer, docTop });
@@ -1802,9 +2062,9 @@ html.tp-open { overflow: hidden; }
   /* ── the cast ── */
   const space = $('[data-stage-space]', stage);
   const cards = $$('[data-stage-card]', stage);
-  const buttons = $$('[data-stage-mode]', stage);
+  const buttons = $$('[data-stage-mode]');
   const lineK = $('[data-stage-k]', stage), lineQ = $('[data-stage-q]', stage), more = $('[data-stage-more]', stage);
-  const hud = $('.stage__hud', stage), title = $('.stage__title', stage);
+  const hud = $('.stage__hud'), controls = $('.stage-controls'), title = $('.stage__title', stage);
   const fine = AK.finePointer;
   const n = cards.length;
   if (!n || !space) return;
@@ -1832,28 +2092,31 @@ html.tp-open { overflow: hidden; }
     ringRate: 0, drumRate: 0, ringVel: 0, drumVel: 0,                     // °/s (smoothed) · drag impulses (°/frame, decaying)
     focused: -1, hovered: -1, hold: false, touchHold: false, dragging: false, active: true, live: false,
     cam: { rx: 0, ry: 0, z: 0 }, camT: { rx: 0, ry: 0, z: 0 }, ptr: { x: 0, y: 0 },   // camera (current / target) · cursor parallax target
-    dim: 0, titleO: 0, idle: 0,
+    dim: 0, titleO: 0,
   };
   const RING_RATE = 360 / 64;                                             // outer ring: one turn ≈ 64 s (inner counter-turns ×1.35)
   const DRUM_RATE = 360 / 18;                                             // the drum: one turn ≈ 18 s (every piece passes the front once in ~90 s) — near cards travel right and sink, like a screw
 
   /* ── geometry: measured on resize only (no layout reads inside the loop) ── */
-  let W = 0, H = 0, CY = 0, cw = [], ch = [], roomTop = 0, roomBottom = 0, stageTop = 0, mobile = false, stacked = false;   // stacked: the headline sits above the rings (CSS @media (max-width: 600px) — inclusive, so ≤ 600)
+  let W = 0, H = 0, CX = 0, CY = 0, cw = [], ch = [], roomTop = 0, roomBottom = 0, stageTop = 0, mobile = false, stacked = false;   // stacked: the headline sits above the rings (CSS @media (max-width: 600px) — inclusive, so ≤ 600)
   const ring = { rOut: 0, sOut: 0, rIn: 0, sIn: 0, base: new Array(n).fill(0), inner: 0, outer: 0 };
   const drum = { Rx: 0, Rz: 0, zoff: 0.2, s: 0.95, sc: new Array(n).fill(1), jy: new Array(n).fill(0), jr: new Array(n).fill(1), dy: 0, step: 0, total: 0, mid: 0, top: 0, bottom: 0, fade: 90 };
   const grid = cards.map(() => ({ x: 0, y: 0, s: 1 }));
   function measure() {
-    W = stage.clientWidth; H = stage.clientHeight; mobile = W < 700; stacked = W <= 600;
+    W = stage.clientWidth; H = stage.clientHeight; CX = W / 2; mobile = W < 700; stacked = W <= 600;
     cw = cards.map((c) => c.offsetWidth); ch = cards.map((c) => c.offsetHeight);
-    /* the arrangement switch is docked at the BOTTOM of the scene now (below the rings, above the
-       caption band), so the top band is just breathing room and the bottom band is measured from the
-       mode row down. In the stacked (≤600px) layout the headline sits above the rings and reserves its own height. */
-    const band = stacked ? 118 : 108;                                                          // the caption band, as before
-    const hudTop = hud ? hud.getBoundingClientRect().top - stage.getBoundingClientRect().top : H - band;
-    const above = stacked ? title.offsetTop + title.offsetHeight + 10 : 20;
-    const below = Math.max(band, H - hudTop + 12);                                             // everything the mode row + foot occupy
+    /* Controls dock at the top on desktop and bottom on compact/tablet screens. Keep the orbit
+       inside the remaining space so neither the mode row nor the caption band crosses the cards. */
+    const band = stacked ? 118 : 108;
+    const hudRect = hud?.getBoundingClientRect();
+    const hudTop = hudRect ? hudRect.top - stage.getBoundingClientRect().top : H - band;
+    const controlsAtBottom = W <= 900;
+    const above = Math.max(stacked ? title.offsetTop + title.offsetHeight + 10 : 20,
+      controlsAtBottom ? 20 : hudTop + (hudRect?.height || 0) + 12);
+    const below = controlsAtBottom ? Math.max(band, H - hudTop + 12) : band;
     CY = above + (H - above - below) / 2;                                 // the scene's centre, in stage px
     roomTop = above - CY; roomBottom = H - below - CY;                    // the room, relative to that centre
+    stage.style.setProperty('--cx', CX.toFixed(1) + 'px');
     stage.style.setProperty('--cy', CY.toFixed(1) + 'px');
     stageTop = AK.docTop(stage);
     solveRing(); solveDrum(); solveGrid();
@@ -1873,17 +2136,20 @@ html.tp-open { overflow: hidden; }
     const fit = clamp(hole / half, 0.55, 1);
     if (fit < 0.995) stage.style.setProperty('--title-fit', fit.toFixed(3));
   }
-  const sumW = (idx) => idx.reduce((a, i) => a + cw[i], 0);
   const maxH = (idx) => Math.max(...idx.map((i) => ch[i]));
   function solveRing() {
-    const R = Math.min(W / 2 - (stacked ? 4 : 10), (roomBottom - roomTop) / 2, 600);
+    const R = Math.min(CX - (stacked ? 4 : 10), (roomBottom - roomTop) / 2, 600);
     const FILL = 0.86;
-    const scaleFor = (idx, r, sMax) => Math.min(sMax, 2 * Math.PI * r * FILL / sumW(idx));
+    const scaleFor = (idx, r, sMax) => {
+      const maxCardWidth = Math.max(...idx.map((i) => cw[i]));
+      const chord = 2 * r * Math.sin(Math.PI / idx.length);
+      return Math.min(sMax, chord * FILL / maxCardWidth);
+    };
     let rOut = R * 0.9, sOut = 0.6;
     for (let k = 0; k < 4; k++) { sOut = scaleFor(idxOut, rOut, 0.6); rOut = R - sOut * maxH(idxOut) / 2; }
     let rIn = rOut * 0.6, sIn = 0.5;
     for (let k = 0; k < 4; k++) { sIn = scaleFor(idxIn, rIn, 0.5); rIn = rOut - sOut * maxH(idxOut) / 2 - sIn * maxH(idxIn) / 2 - Math.max(10, R * 0.04); }
-    const place = (idx, offset) => { const total = sumW(idx); let acc = 0; idx.forEach((i) => { ring.base[i] = ((acc + cw[i] / 2) / total) * 360 + offset; acc += cw[i]; }); };
+    const place = (idx, offset) => idx.forEach((i, slot) => { ring.base[i] = offset + slot * (360 / idx.length); });
     place(idxOut, -90); place(idxIn, -90 + 360 / idxIn.length / 2);
     Object.assign(ring, { rOut, sOut, rIn, sIn, inner: rIn - sIn * maxH(idxIn) / 2 - 6, outer: rOut + sOut * maxH(idxOut) / 2 + 6 });
   }
@@ -2085,10 +2351,23 @@ html.tp-open { overflow: hidden; }
   };
   const titleWanted = () => (S.mode === 'orbit' && S.focused < 0 ? 1 : 0);   // the headline lives in the still centre of the rings only
 
+  /* ── autoplay sequence: ping-pong without timers; selection resets a full five-second dwell ── */
+  const AUTO_MODES = ['orbit', 'grid', 'scatter'];
+  let autoIndex = 0, autoDirection = 1, autoRemaining = 5;
+  const deferAutoTour = () => { autoRemaining = 5; }; // defer the next automatic change after direct interaction
+  const syncAutoMode = (mode) => {
+    const index = AUTO_MODES.indexOf(mode);
+    if (index < 0) return;
+    autoIndex = index;
+    if (index === 0) autoDirection = 1;
+    else if (index === AUTO_MODES.length - 1) autoDirection = -1;
+    autoRemaining = 5;
+  };
+
   /* ── mode changes: the same cards travel to the next arrangement ── */
   let lead = -1;
   function setMode(mode, byUser = false) {
-    if (byUser) tourOff();
+    if (byUser) syncAutoMode(mode);
     if (S.focused >= 0) { close(mode === S.mode); if (mode === S.mode) return; }
     if (mode === S.mode && byUser) return;
     clearHover();
@@ -2109,7 +2388,7 @@ html.tp-open { overflow: hidden; }
   }
   let lastToggle = -1;                                                    // time of the last open/close (a double-click is one open)
   function open(i, how) {
-    tourOff();
+    deferAutoTour();
     if (S.focused === i) { if (now - lastToggle > 0.35) close(); return; }
     lastToggle = now;
     const prev = S.focused;
@@ -2143,8 +2422,7 @@ html.tp-open { overflow: hidden; }
   }
 
   /* ── pointer: hold on hover, drag to turn, click to open · parallax on fine pointers ── */
-  let downX = 0, downY = 0, lastX = 0, suppressClickUntil = -1, tour = true;
-  const tourOff = () => { tour = false; };
+  let downX = 0, downY = 0, lastX = 0, suppressClickUntil = -1;
   const parallaxAmp = () => (S.mode === 'scatter' ? (W < 900 ? 2.5 : 6) : S.mode === 'grid' ? 1.5 : 0);
   const dragBy = (dx) => {
     if (S.mode === 'orbit') { const d = clamp(dx * 0.22, -12, 12); S.orbitRotation += d; S.ringVel = d; }
@@ -2153,7 +2431,7 @@ html.tp-open { overflow: hidden; }
   };
   const onDown = (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    downX = e.clientX; downY = e.clientY; lastX = e.clientX; S.dragging = false; S.idle = 0;
+    downX = e.clientX; downY = e.clientY; lastX = e.clientX; S.dragging = false; deferAutoTour();
     if (e.pointerType !== 'mouse') { S.hold = true; S.touchHold = true; }           // a finger on the scene holds it, like a hover
   };
   const onMove = (e) => {
@@ -2161,7 +2439,7 @@ html.tp-open { overflow: hidden; }
     const pressed = mouse ? !!(e.buttons & 1) : true;
     if (S.dragging) { const dx = e.clientX - lastX; lastX = e.clientX; dragBy(dx); return; }
     if (pressed && S.focused < 0 && !e.target.closest('button, a') && Math.abs(e.clientX - downX) > 6 && Math.abs(e.clientX - downX) > Math.abs(e.clientY - downY)) {
-      S.dragging = true; lastX = e.clientX; tourOff(); clearHover();
+      S.dragging = true; lastX = e.clientX; deferAutoTour(); clearHover();
       try { stage.setPointerCapture(e.pointerId); } catch (_) {}
       return;
     }
@@ -2169,10 +2447,10 @@ html.tp-open { overflow: hidden; }
     const r = stage.getBoundingClientRect(), amp = parallaxAmp();
     const onCard = !!e.target.closest('[data-stage-card]');
     if (S.mode === 'orbit') {                                                        // in the ring band → the rings hold still
-      const d = Math.hypot(e.clientX - r.left - W / 2, e.clientY - r.top - CY);
+      const d = Math.hypot(e.clientX - r.left - CX, e.clientY - r.top - CY);
       S.hold = d > ring.inner && d < ring.outer;
     } else S.hold = onCard;
-    if (S.hold) tourOff();
+    if (S.hold) deferAutoTour();
     if (onCard) { S.ptr.x = S.cam.ry - camBase().ry; S.ptr.y = -(S.cam.rx - camBase().rx) / 0.6; return; }   // over a card the camera freezes: what you aim at stays put
     S.ptr.x = ((e.clientX - r.left) / r.width - 0.5) * 2 * amp;
     S.ptr.y = -((e.clientY - r.top) / r.height - 0.5) * 2 * amp;
@@ -2186,13 +2464,13 @@ html.tp-open { overflow: hidden; }
   };
   const onLeave = () => { if (!S.dragging) { S.ptr.x = 0; S.ptr.y = 0; } S.hold = false; };
   const onClick = (e) => {
-    S.idle = 0;
+    deferAutoTour();
     if (now < suppressClickUntil || now - lastToggle < 0.35 || e.target.closest('button, a')) return;
     const card = e.target.closest('[data-stage-card]');
     if (card) open(cards.indexOf(card)); else if (S.focused >= 0) close();
   };
   const onKey = (e) => {
-    S.idle = 0;
+    deferAutoTour();
     if (e.key === 'Escape' && S.focused >= 0) { close(); return; }
     const card = e.target.closest && e.target.closest('[data-stage-card]');
     if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(cards.indexOf(card), 'keyboard'); }
@@ -2204,7 +2482,7 @@ html.tp-open { overflow: hidden; }
     const i = cards.indexOf(card);
     if (i === S.hovered) return;
     S.hovered = i; if (S.mode !== 'orbit') S.hold = true;
-    tourOff();
+    deferAutoTour();
     say(kinds[i], captions[i], null);
   };
   const onOut = (e) => {
@@ -2227,7 +2505,7 @@ html.tp-open { overflow: hidden; }
   let pending = null;                                                    // { i, how } — consumed by the tick when the stage is in place
   $$('[data-orbit-open]').forEach((a) => on(a, 'click', (e) => {
     const i = byId[a.dataset.orbitOpen]; if (i === undefined) return;
-    e.preventDefault(); tourOff();
+    e.preventDefault(); deferAutoTour();
     if (S.mode !== 'orbit') setMode('orbit', true);
     pending = { i, how: e.detail === 0 ? 'keyboard' : 'pointer', moved: false };
     stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2278,7 +2556,7 @@ html.tp-open { overflow: hidden; }
     const camStr = `translate3d(0,0,${S.cam.z.toFixed(1)}px) rotateX(${S.cam.rx.toFixed(3)}deg) rotateY(${S.cam.ry.toFixed(3)}deg)`;
     if (camStr !== lastCam) { lastCam = camStr; space.style.transform = camStr; }
 
-    /* focus dim, title, idle tour */
+    /* focus dim, title, automatic layout sequence */
     S.dim += ((S.focused >= 0 ? 1 : 0) - S.dim) * (1 - Math.exp(-dt * 6));
     S.titleO += (titleWanted() - S.titleO) * (1 - Math.exp(-dt * 5));
     if (Math.abs(S.titleO - lastTitle) > 0.002) { lastTitle = S.titleO; title.style.opacity = S.titleO.toFixed(3); }
@@ -2308,16 +2586,19 @@ html.tp-open { overflow: hidden; }
     S.layoutProgress = progress;
   }
 
-  /* ── the idle tour: orbit → scatter → grid → orbit once, only while nobody is looking closely ── */
-  const TOUR = ['scatter', 'grid', 'orbit']; let tourI = 0;
+  /* ── automatic Orbit → Grid → Scatter → Grid → Orbit ping-pong, five-second beats ── */
   function tourStep(dt) {
-    if (!tour) return;
-    if (S.hold || S.hovered >= 0 || S.focused >= 0 || S.dragging || document.hidden || S.scrollProgress > 0.25 || Math.abs(S.scrollVelocity) > 80) { S.idle = 0; return; }
-    S.idle += dt;
-    if (S.idle < (tourI === 0 ? 12 : 6)) return;
-    S.idle = 0;
-    setMode(TOUR[tourI]);
-    if (++tourI >= TOUR.length) tour = false;
+    if (!S.live || S.layoutProgress < 1 || !S.active || S.hold || S.hovered >= 0 || S.focused >= 0 || S.dragging || document.hidden || S.scrollProgress > 0.25 || Math.abs(S.scrollVelocity) > 80) return;
+    autoRemaining -= dt;
+    if (autoRemaining > 0) return;
+    let next = autoIndex + autoDirection;
+    if (next < 0 || next >= AUTO_MODES.length) {
+      autoDirection *= -1;
+      next = autoIndex + autoDirection;
+    }
+    autoIndex = next;
+    autoRemaining = 5;
+    setMode(AUTO_MODES[autoIndex]);
   }
 
   /* ── visibility: the stage in view → active (films resume), out of view → idle ── */
@@ -2335,8 +2616,9 @@ html.tp-open { overflow: hidden; }
     cleanup.forEach((fn) => fn());
     if (S.focused >= 0) stopFilm(S.focused);
     stage.classList.remove('is-3d', 'is-focused', 'is-live');
+    controls?.classList.remove('is-live');
     [space, title, ...cards].forEach((el) => { el.style.transform = ''; el.style.opacity = ''; });
-    stage.style.removeProperty('--cy'); stage.style.removeProperty('--title-fit');
+    stage.style.removeProperty('--cx'); stage.style.removeProperty('--cy'); stage.style.removeProperty('--title-fit');
     cards.forEach((c) => { c.removeAttribute('tabindex'); c.removeAttribute('role'); c.removeAttribute('aria-label'); delete c.dataset.cursor; c.classList.remove('stage__card--wide', 'is-playing'); });
     delete stage.dataset.cursor;
     html.classList.add('no-scene');
@@ -2356,7 +2638,8 @@ html.tp-open { overflow: hidden; }
     now = performance.now() / 1000;
     cards.forEach((_, i) => travel(i, 0.15 + order[i] * 0.03, 1.7, easeOut));
     S.live = true;
-    stage.classList.add('is-live');                                        // HUD + foot fade in (CSS)
+    stage.classList.add('is-live');                                        // stage footer fades in
+    controls?.classList.add('is-live');
     AK.measure();
   };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(start)); else requestAnimationFrame(start);

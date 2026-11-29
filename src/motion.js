@@ -64,9 +64,9 @@
   /* ── the cast ── */
   const space = $('[data-stage-space]', stage);
   const cards = $$('[data-stage-card]', stage);
-  const buttons = $$('[data-stage-mode]', stage);
+  const buttons = $$('[data-stage-mode]');
   const lineK = $('[data-stage-k]', stage), lineQ = $('[data-stage-q]', stage), more = $('[data-stage-more]', stage);
-  const hud = $('.stage__hud', stage), title = $('.stage__title', stage);
+  const hud = $('.stage__hud'), controls = $('.stage-controls'), title = $('.stage__title', stage);
   const fine = AK.finePointer;
   const n = cards.length;
   if (!n || !space) return;
@@ -94,28 +94,31 @@
     ringRate: 0, drumRate: 0, ringVel: 0, drumVel: 0,                     // °/s (smoothed) · drag impulses (°/frame, decaying)
     focused: -1, hovered: -1, hold: false, touchHold: false, dragging: false, active: true, live: false,
     cam: { rx: 0, ry: 0, z: 0 }, camT: { rx: 0, ry: 0, z: 0 }, ptr: { x: 0, y: 0 },   // camera (current / target) · cursor parallax target
-    dim: 0, titleO: 0, idle: 0,
+    dim: 0, titleO: 0,
   };
   const RING_RATE = 360 / 64;                                             // outer ring: one turn ≈ 64 s (inner counter-turns ×1.35)
   const DRUM_RATE = 360 / 18;                                             // the drum: one turn ≈ 18 s (every piece passes the front once in ~90 s) — near cards travel right and sink, like a screw
 
   /* ── geometry: measured on resize only (no layout reads inside the loop) ── */
-  let W = 0, H = 0, CY = 0, cw = [], ch = [], roomTop = 0, roomBottom = 0, stageTop = 0, mobile = false, stacked = false;   // stacked: the headline sits above the rings (CSS @media (max-width: 600px) — inclusive, so ≤ 600)
+  let W = 0, H = 0, CX = 0, CY = 0, cw = [], ch = [], roomTop = 0, roomBottom = 0, stageTop = 0, mobile = false, stacked = false;   // stacked: the headline sits above the rings (CSS @media (max-width: 600px) — inclusive, so ≤ 600)
   const ring = { rOut: 0, sOut: 0, rIn: 0, sIn: 0, base: new Array(n).fill(0), inner: 0, outer: 0 };
   const drum = { Rx: 0, Rz: 0, zoff: 0.2, s: 0.95, sc: new Array(n).fill(1), jy: new Array(n).fill(0), jr: new Array(n).fill(1), dy: 0, step: 0, total: 0, mid: 0, top: 0, bottom: 0, fade: 90 };
   const grid = cards.map(() => ({ x: 0, y: 0, s: 1 }));
   function measure() {
-    W = stage.clientWidth; H = stage.clientHeight; mobile = W < 700; stacked = W <= 600;
+    W = stage.clientWidth; H = stage.clientHeight; CX = W / 2; mobile = W < 700; stacked = W <= 600;
     cw = cards.map((c) => c.offsetWidth); ch = cards.map((c) => c.offsetHeight);
-    /* the arrangement switch is docked at the BOTTOM of the scene now (below the rings, above the
-       caption band), so the top band is just breathing room and the bottom band is measured from the
-       mode row down. In the stacked (≤600px) layout the headline sits above the rings and reserves its own height. */
-    const band = stacked ? 118 : 108;                                                          // the caption band, as before
-    const hudTop = hud ? hud.getBoundingClientRect().top - stage.getBoundingClientRect().top : H - band;
-    const above = stacked ? title.offsetTop + title.offsetHeight + 10 : 20;
-    const below = Math.max(band, H - hudTop + 12);                                             // everything the mode row + foot occupy
+    /* Controls dock at the top on desktop and bottom on compact/tablet screens. Keep the orbit
+       inside the remaining space so neither the mode row nor the caption band crosses the cards. */
+    const band = stacked ? 118 : 108;
+    const hudRect = hud?.getBoundingClientRect();
+    const hudTop = hudRect ? hudRect.top - stage.getBoundingClientRect().top : H - band;
+    const controlsAtBottom = W <= 900;
+    const above = Math.max(stacked ? title.offsetTop + title.offsetHeight + 10 : 20,
+      controlsAtBottom ? 20 : hudTop + (hudRect?.height || 0) + 12);
+    const below = controlsAtBottom ? Math.max(band, H - hudTop + 12) : band;
     CY = above + (H - above - below) / 2;                                 // the scene's centre, in stage px
     roomTop = above - CY; roomBottom = H - below - CY;                    // the room, relative to that centre
+    stage.style.setProperty('--cx', CX.toFixed(1) + 'px');
     stage.style.setProperty('--cy', CY.toFixed(1) + 'px');
     stageTop = AK.docTop(stage);
     solveRing(); solveDrum(); solveGrid();
@@ -135,17 +138,20 @@
     const fit = clamp(hole / half, 0.55, 1);
     if (fit < 0.995) stage.style.setProperty('--title-fit', fit.toFixed(3));
   }
-  const sumW = (idx) => idx.reduce((a, i) => a + cw[i], 0);
   const maxH = (idx) => Math.max(...idx.map((i) => ch[i]));
   function solveRing() {
-    const R = Math.min(W / 2 - (stacked ? 4 : 10), (roomBottom - roomTop) / 2, 600);
+    const R = Math.min(CX - (stacked ? 4 : 10), (roomBottom - roomTop) / 2, 600);
     const FILL = 0.86;
-    const scaleFor = (idx, r, sMax) => Math.min(sMax, 2 * Math.PI * r * FILL / sumW(idx));
+    const scaleFor = (idx, r, sMax) => {
+      const maxCardWidth = Math.max(...idx.map((i) => cw[i]));
+      const chord = 2 * r * Math.sin(Math.PI / idx.length);
+      return Math.min(sMax, chord * FILL / maxCardWidth);
+    };
     let rOut = R * 0.9, sOut = 0.6;
     for (let k = 0; k < 4; k++) { sOut = scaleFor(idxOut, rOut, 0.6); rOut = R - sOut * maxH(idxOut) / 2; }
     let rIn = rOut * 0.6, sIn = 0.5;
     for (let k = 0; k < 4; k++) { sIn = scaleFor(idxIn, rIn, 0.5); rIn = rOut - sOut * maxH(idxOut) / 2 - sIn * maxH(idxIn) / 2 - Math.max(10, R * 0.04); }
-    const place = (idx, offset) => { const total = sumW(idx); let acc = 0; idx.forEach((i) => { ring.base[i] = ((acc + cw[i] / 2) / total) * 360 + offset; acc += cw[i]; }); };
+    const place = (idx, offset) => idx.forEach((i, slot) => { ring.base[i] = offset + slot * (360 / idx.length); });
     place(idxOut, -90); place(idxIn, -90 + 360 / idxIn.length / 2);
     Object.assign(ring, { rOut, sOut, rIn, sIn, inner: rIn - sIn * maxH(idxIn) / 2 - 6, outer: rOut + sOut * maxH(idxOut) / 2 + 6 });
   }
@@ -347,10 +353,23 @@
   };
   const titleWanted = () => (S.mode === 'orbit' && S.focused < 0 ? 1 : 0);   // the headline lives in the still centre of the rings only
 
+  /* ── autoplay sequence: ping-pong without timers; selection resets a full five-second dwell ── */
+  const AUTO_MODES = ['orbit', 'grid', 'scatter'];
+  let autoIndex = 0, autoDirection = 1, autoRemaining = 5;
+  const deferAutoTour = () => { autoRemaining = 5; }; // defer the next automatic change after direct interaction
+  const syncAutoMode = (mode) => {
+    const index = AUTO_MODES.indexOf(mode);
+    if (index < 0) return;
+    autoIndex = index;
+    if (index === 0) autoDirection = 1;
+    else if (index === AUTO_MODES.length - 1) autoDirection = -1;
+    autoRemaining = 5;
+  };
+
   /* ── mode changes: the same cards travel to the next arrangement ── */
   let lead = -1;
   function setMode(mode, byUser = false) {
-    if (byUser) tourOff();
+    if (byUser) syncAutoMode(mode);
     if (S.focused >= 0) { close(mode === S.mode); if (mode === S.mode) return; }
     if (mode === S.mode && byUser) return;
     clearHover();
@@ -371,7 +390,7 @@
   }
   let lastToggle = -1;                                                    // time of the last open/close (a double-click is one open)
   function open(i, how) {
-    tourOff();
+    deferAutoTour();
     if (S.focused === i) { if (now - lastToggle > 0.35) close(); return; }
     lastToggle = now;
     const prev = S.focused;
@@ -405,8 +424,7 @@
   }
 
   /* ── pointer: hold on hover, drag to turn, click to open · parallax on fine pointers ── */
-  let downX = 0, downY = 0, lastX = 0, suppressClickUntil = -1, tour = true;
-  const tourOff = () => { tour = false; };
+  let downX = 0, downY = 0, lastX = 0, suppressClickUntil = -1;
   const parallaxAmp = () => (S.mode === 'scatter' ? (W < 900 ? 2.5 : 6) : S.mode === 'grid' ? 1.5 : 0);
   const dragBy = (dx) => {
     if (S.mode === 'orbit') { const d = clamp(dx * 0.22, -12, 12); S.orbitRotation += d; S.ringVel = d; }
@@ -415,7 +433,7 @@
   };
   const onDown = (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    downX = e.clientX; downY = e.clientY; lastX = e.clientX; S.dragging = false; S.idle = 0;
+    downX = e.clientX; downY = e.clientY; lastX = e.clientX; S.dragging = false; deferAutoTour();
     if (e.pointerType !== 'mouse') { S.hold = true; S.touchHold = true; }           // a finger on the scene holds it, like a hover
   };
   const onMove = (e) => {
@@ -423,7 +441,7 @@
     const pressed = mouse ? !!(e.buttons & 1) : true;
     if (S.dragging) { const dx = e.clientX - lastX; lastX = e.clientX; dragBy(dx); return; }
     if (pressed && S.focused < 0 && !e.target.closest('button, a') && Math.abs(e.clientX - downX) > 6 && Math.abs(e.clientX - downX) > Math.abs(e.clientY - downY)) {
-      S.dragging = true; lastX = e.clientX; tourOff(); clearHover();
+      S.dragging = true; lastX = e.clientX; deferAutoTour(); clearHover();
       try { stage.setPointerCapture(e.pointerId); } catch (_) {}
       return;
     }
@@ -431,10 +449,10 @@
     const r = stage.getBoundingClientRect(), amp = parallaxAmp();
     const onCard = !!e.target.closest('[data-stage-card]');
     if (S.mode === 'orbit') {                                                        // in the ring band → the rings hold still
-      const d = Math.hypot(e.clientX - r.left - W / 2, e.clientY - r.top - CY);
+      const d = Math.hypot(e.clientX - r.left - CX, e.clientY - r.top - CY);
       S.hold = d > ring.inner && d < ring.outer;
     } else S.hold = onCard;
-    if (S.hold) tourOff();
+    if (S.hold) deferAutoTour();
     if (onCard) { S.ptr.x = S.cam.ry - camBase().ry; S.ptr.y = -(S.cam.rx - camBase().rx) / 0.6; return; }   // over a card the camera freezes: what you aim at stays put
     S.ptr.x = ((e.clientX - r.left) / r.width - 0.5) * 2 * amp;
     S.ptr.y = -((e.clientY - r.top) / r.height - 0.5) * 2 * amp;
@@ -448,13 +466,13 @@
   };
   const onLeave = () => { if (!S.dragging) { S.ptr.x = 0; S.ptr.y = 0; } S.hold = false; };
   const onClick = (e) => {
-    S.idle = 0;
+    deferAutoTour();
     if (now < suppressClickUntil || now - lastToggle < 0.35 || e.target.closest('button, a')) return;
     const card = e.target.closest('[data-stage-card]');
     if (card) open(cards.indexOf(card)); else if (S.focused >= 0) close();
   };
   const onKey = (e) => {
-    S.idle = 0;
+    deferAutoTour();
     if (e.key === 'Escape' && S.focused >= 0) { close(); return; }
     const card = e.target.closest && e.target.closest('[data-stage-card]');
     if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(cards.indexOf(card), 'keyboard'); }
@@ -466,7 +484,7 @@
     const i = cards.indexOf(card);
     if (i === S.hovered) return;
     S.hovered = i; if (S.mode !== 'orbit') S.hold = true;
-    tourOff();
+    deferAutoTour();
     say(kinds[i], captions[i], null);
   };
   const onOut = (e) => {
@@ -489,7 +507,7 @@
   let pending = null;                                                    // { i, how } — consumed by the tick when the stage is in place
   $$('[data-orbit-open]').forEach((a) => on(a, 'click', (e) => {
     const i = byId[a.dataset.orbitOpen]; if (i === undefined) return;
-    e.preventDefault(); tourOff();
+    e.preventDefault(); deferAutoTour();
     if (S.mode !== 'orbit') setMode('orbit', true);
     pending = { i, how: e.detail === 0 ? 'keyboard' : 'pointer', moved: false };
     stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -540,7 +558,7 @@
     const camStr = `translate3d(0,0,${S.cam.z.toFixed(1)}px) rotateX(${S.cam.rx.toFixed(3)}deg) rotateY(${S.cam.ry.toFixed(3)}deg)`;
     if (camStr !== lastCam) { lastCam = camStr; space.style.transform = camStr; }
 
-    /* focus dim, title, idle tour */
+    /* focus dim, title, automatic layout sequence */
     S.dim += ((S.focused >= 0 ? 1 : 0) - S.dim) * (1 - Math.exp(-dt * 6));
     S.titleO += (titleWanted() - S.titleO) * (1 - Math.exp(-dt * 5));
     if (Math.abs(S.titleO - lastTitle) > 0.002) { lastTitle = S.titleO; title.style.opacity = S.titleO.toFixed(3); }
@@ -570,16 +588,19 @@
     S.layoutProgress = progress;
   }
 
-  /* ── the idle tour: orbit → scatter → grid → orbit once, only while nobody is looking closely ── */
-  const TOUR = ['scatter', 'grid', 'orbit']; let tourI = 0;
+  /* ── automatic Orbit → Grid → Scatter → Grid → Orbit ping-pong, five-second beats ── */
   function tourStep(dt) {
-    if (!tour) return;
-    if (S.hold || S.hovered >= 0 || S.focused >= 0 || S.dragging || document.hidden || S.scrollProgress > 0.25 || Math.abs(S.scrollVelocity) > 80) { S.idle = 0; return; }
-    S.idle += dt;
-    if (S.idle < (tourI === 0 ? 12 : 6)) return;
-    S.idle = 0;
-    setMode(TOUR[tourI]);
-    if (++tourI >= TOUR.length) tour = false;
+    if (!S.live || S.layoutProgress < 1 || !S.active || S.hold || S.hovered >= 0 || S.focused >= 0 || S.dragging || document.hidden || S.scrollProgress > 0.25 || Math.abs(S.scrollVelocity) > 80) return;
+    autoRemaining -= dt;
+    if (autoRemaining > 0) return;
+    let next = autoIndex + autoDirection;
+    if (next < 0 || next >= AUTO_MODES.length) {
+      autoDirection *= -1;
+      next = autoIndex + autoDirection;
+    }
+    autoIndex = next;
+    autoRemaining = 5;
+    setMode(AUTO_MODES[autoIndex]);
   }
 
   /* ── visibility: the stage in view → active (films resume), out of view → idle ── */
@@ -597,8 +618,9 @@
     cleanup.forEach((fn) => fn());
     if (S.focused >= 0) stopFilm(S.focused);
     stage.classList.remove('is-3d', 'is-focused', 'is-live');
+    controls?.classList.remove('is-live');
     [space, title, ...cards].forEach((el) => { el.style.transform = ''; el.style.opacity = ''; });
-    stage.style.removeProperty('--cy'); stage.style.removeProperty('--title-fit');
+    stage.style.removeProperty('--cx'); stage.style.removeProperty('--cy'); stage.style.removeProperty('--title-fit');
     cards.forEach((c) => { c.removeAttribute('tabindex'); c.removeAttribute('role'); c.removeAttribute('aria-label'); delete c.dataset.cursor; c.classList.remove('stage__card--wide', 'is-playing'); });
     delete stage.dataset.cursor;
     html.classList.add('no-scene');
@@ -618,7 +640,8 @@
     now = performance.now() / 1000;
     cards.forEach((_, i) => travel(i, 0.15 + order[i] * 0.03, 1.7, easeOut));
     S.live = true;
-    stage.classList.add('is-live');                                        // HUD + foot fade in (CSS)
+    stage.classList.add('is-live');                                        // stage footer fades in
+    controls?.classList.add('is-live');
     AK.measure();
   };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(start)); else requestAnimationFrame(start);

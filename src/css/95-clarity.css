@@ -1,0 +1,94 @@
+/* Clearer hierarchy, stronger contrast and a few purposeful red-pen cues. */
+html, html[data-theme] {
+  --muted: rgba(244,239,230,.74);
+  --line: rgba(244,239,230,.24);
+}
+body { font-size: 16px; line-height: 1.5; }
+.kicker { font-size: .7rem; letter-spacing: .09em; }
+.chapter > .kicker::before {
+  content: ''; display: inline-block; flex: 0 0 .38rem; width: .38rem; height: .38rem;
+  border-radius: 50%; background: var(--red); margin-right: .25rem;
+}
+.chapter { border-top-color: var(--line); }
+.chapter__head { max-width: 76rem; }
+.chapter__head .display { max-width: 13ch; line-height: .94; letter-spacing: -.035em; }
+.chapter__num { opacity: .065; }
+.case__meta { border-left: 2px solid var(--red); padding-left: 1rem; }
+.case__meta .meta div { grid-template-columns: 5.5rem minmax(0,1fr); border-top-color: var(--line); }
+.meta dt { color: var(--muted); }
+.artifact figcaption { max-width: 64ch; font-size: .84rem; line-height: 1.55; }
+.artifact:not(.artifact--phone) img,
+.artifact:not(.artifact--phone) video { border-radius: 4px; }
+.orbit-link a, .side__tag a { text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.orbit-link a:hover, .side__tag a:hover { text-decoration: underline; }
+.services__list li { border-top-color: var(--line); }
+.services__list a { min-height: 3.8rem; }
+.epilogue__meta { color: var(--muted); }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  .case__meta { border-left: 0; border-top: 2px solid var(--red); padding: .9rem 0 0; }
+  .chapter__head .display { max-width: 11ch; }
+}
+
+/* One aligned capsule around the name, role, index and contact action. */
+.hud .hud__bar {
+  position: absolute; top: clamp(1rem, 2vh, 1.4rem); left: 50%; right: auto;
+  display: flex; align-items: center; justify-content: space-between;
+  width: min(calc(100vw - 4rem), 900px); max-width: calc(100vw - 4rem); min-height: 3.5rem;
+  gap: clamp(1rem, 2.5vw, 2rem); padding: .45rem .65rem .45rem 1.4rem;
+  transform: translateX(-50%); border: 2px solid rgba(244,239,230,.4) !important;
+  border-radius: 9999px !important; outline: 0;
+  background: rgba(11,10,15,.22);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: 0 14px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(244,239,230,.06);
+}
+.hud .hud__bar:has(:hover), .hud .hud__bar:has(:focus-visible) {
+  border-color: rgba(244,239,230,.4) !important; background: rgba(11,10,15,.34);
+}
+.hud .hud__name { position: static; inset: auto; transform: none; flex: 0 1 auto; min-width: 0; gap: .8rem; align-items: baseline; }
+.hud .hud__nav { position: static; inset: auto; transform: none; }
+.hud .hud__name .mono { display: inline-block; white-space: nowrap; color: rgba(244,239,230,.78); }
+.hud .hud__nav { flex: none; align-items: center; gap: .4rem; margin-left: .25rem; padding-left: .75rem; border-left: 1px solid rgba(244,239,230,.32); }
+.hud .hud__btn--solid { background: var(--red); color: #fff; border-color: var(--red); }
+.hud .hud__btn--solid .mono { color: #fff; }
+@media (max-width: 600px) {
+  .hud .hud__bar { left: 50%; right: auto; width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); min-height: 2.9rem; gap: .25rem; padding: .25rem .65rem .25rem .8rem; }
+  .hud .hud__name { gap: .4rem; }
+  .hud .hud__bar .hud__name .serif-i { font-size: clamp(.94rem, 4vw, 1.2rem); }
+  .hud .hud__name .mono { display: none; font-size: .53rem; letter-spacing: 0; }
+  .hud .hud__nav { gap: .1rem; margin-left: .1rem; padding-left: .35rem; }
+  .hud .hud__bar .hud__btn { height: 1.9rem; padding-inline: .5rem; }
+}
+@media (max-width: 400px) {
+  .hud .hud__bar { width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); }
+}
+@media (max-width: 360px) {
+  .hud .hud__bar { max-width: calc(100vw - .8rem); padding-inline: .4rem; }
+  .hud .hud__bar .hud__name .serif-i { font-size: .92rem; }
+  .hud .hud__name .mono { font-size: .48rem; }
+  .hud .hud__bar .hud__btn { padding-inline: .42rem; }
+}
+
+/* Controls live in their own fixed dock, independent of the 3D stage's perspective layer. */
+.stage-controls { position: fixed; z-index: 849; inset-inline: 0; top: calc(clamp(1rem, 2vh, 1.4rem) + 3.5rem + 3rem); opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+.stage-controls.is-live { opacity: 1; }
+.stage-controls .stage__hud { position: static; display: flex; justify-content: center; margin: 0; pointer-events: none; }
+.stage-controls .stage__modes { pointer-events: auto; }
+html.no-scene .stage-controls { display: none; }
+@media (max-width: 900px) {
+  .stage-controls { top: auto; bottom: 1.5rem; }
+}
+
+/* Laptop layouts: use the available canvas instead of letting the chrome bunch up. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  .hud .hud__bar { width: min(calc(100vw - 4rem), 900px); max-width: calc(100vw - 4rem); padding-inline: 1.8rem; }
+  .hud .hud__name { gap: 1rem; }
+  .hud .hud__nav { gap: .65rem; margin-left: .5rem; padding-left: 1rem; }
+  .epilogue__inner {
+    max-width: none; padding-inline: clamp(3rem, 6vw, 5.5rem);
+    grid-template-columns: minmax(0, 1.25fr) minmax(22rem, .75fr);
+    column-gap: clamp(3rem, 5vw, 5rem);
+  }
+  .epilogue__meta { column-gap: clamp(2rem, 4vw, 4rem); }
+}

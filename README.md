@@ -1,26 +1,31 @@
 # Abhijeet Kanase — a copywriter's portfolio, told in chapters
 
 A single-page, story-format portfolio for **Abhijeet Kanase**, copywriter & creative strategist
-(Zoo Media, Mumbai). No frameworks; one dependency-free Python script assembles the two published
-files. Every case study, line and number on the page comes from his résumé and the work-sample
-Drive folder — nothing is invented.
+(Zoo Media, Mumbai). The supplied `index.html` remains the production page. Its embedded media has
+been replaced with byte-identical files under `assets/`, reducing document weight while preserving
+its markup, styling and behavior. Browsers can now cache images, lazy-load campaign work, and fetch
+fonts and films independently.
 
-- `src/` — **the source you edit**: `index.html` (all the copy), `css/` (one sheet, cut on its own
-  section seams, concatenated in the order the `<link>` tags list it) and four scripts, each a
-  self-contained IIFE that only ever meets the others on `window.AK` / `window.AK_SCENE`.
-- `index.dev.html` — the **readable single file** (sheet + the four scripts inlined, `assets/`
-  external, ~250 KB). This is the file to read or review. **Generated.**
-- `index.html` — the **standalone build** (the same document with the fonts, every image and the
-  three films inlined as base64, ~4.7 MB — the films are ~1.6 MB of it). Open it anywhere, or host
-  it as-is. **Generated.**
+- `index.html` — the production document shared by the user, preserved with external media URLs.
+- `assets/` — the original fonts, images and films referenced by that page.
+- `tools/optimize_html.py` — deterministic embedded-asset externalizer; `--check` validates all refs.
+- `src/` and `index.dev.html` — the repository's modular source and readable preview lineage.
+  `tools/build.py` regenerates/checks only `index.dev.html`, and deliberately does not overwrite
+  the supplied production `index.html`.
 
 ```
-python3 tools/build.py          # rebuild both          (stdlib only, no deps, ~0.3 s)
-python3 tools/build.py --check  # rebuild in memory and fail on any drift
+python3 tools/optimize_html.py --check  # validate external refs in production HTML
+python3 tools/build.py --check          # validate the source-based preview
 ```
 
-Never hand-edit the two published files: the check in `--check` is how the pair stays honest, and
-the build is byte-deterministic, so a diff in `index.html` is always a real change to the page.
+To re-optimize a freshly restored base64 version of the supplied page, run
+`python3 tools/optimize_html.py`. The optimizer changes only embedded media URLs; it fails rather
+than dropping any embedded bytes that do not exactly match a file in `assets/`.
+
+Wheel and anchor navigation use locally hosted Lenis 1.3.29, advanced by the page's existing
+animation loop (not a second RAF). Touch scrolling remains native, reduced-motion users get native
+scrolling, and the full-screen index keeps its own native overflow via `data-lenis-prevent`. The
+vendored package license is in `assets/vendor/LENIS-LICENSE.txt`.
 
 ```
 portfolio/
@@ -47,9 +52,10 @@ portfolio/
 │   │   ├── plates/         19 real pitch/script pages (Surf Excel, GoBoult, NYC, Luna) — 1120×630 WebP
 │   │   └── films/          the three Bajaj films, 432×768 H.264, with WebP posters
 │   └── vendor/             gsap.min.js, ScrollTrigger.min.js — v6 backups only, NOT referenced by v7
-├── index.dev.html          generated — readable single file (assets external)
-├── index.html              generated — standalone build (everything inlined)
-├── tools/build.py          assembles both from src/ + assets/
+├── index.dev.html          generated — readable source preview (assets external)
+├── index.html              supplied production page (externalized campaign assets)
+├── tools/build.py          assembles/checks index.dev.html from src/
+├── tools/optimize_html.py  externalizes embedded files in index.html
 ├── tools/shoot.py · elements.py · redpen_test.py · qa/   the QA harness — lives in the full project,
 │                           this checkout carries the site, its source and its build
 ├── research/               local only (gitignored): decks, frames, Drive originals, screenshots
@@ -233,8 +239,7 @@ of against stock text.
 - Family names are checked against the `google/fonts` repository (2,053 families) so no card can point at a face
   that does not exist. The orbit's caption band sits at `3.9rem` so it never collides with the corner cluster.
 
-To add or change a palette, edit the `D.palettes` array in `src/palettes.js` and rebuild: both published files take
-it from the same file, so they can no longer disagree.
+To add or change a palette in the source-based preview, edit the `D.palettes` array in `src/palettes.js` and rebuild `index.dev.html`.
 
 ## Editing & rebuilding
 
@@ -242,10 +247,7 @@ it from the same file, so they can no longer disagree.
 
 1. Edit copy in `src/index.html` (chapters are `#ch1`–`#ch8`; the Index list is at the top).
 2. Add a piece to the orbit: drop the file in `assets/work/` and add a `<figure class="stage__card" data-stage-card data-card-id="<basename>" data-k="Client · Type · Year" data-href="#chN">` inside `[data-ring=in]` (pitch pages) or `[data-ring=out]` (everything else) — `width`/`height` attributes on the `<img>`/`<video>` drive the aspect ratio, the `<figcaption>` is the line that prints on hover/open. Any count works; the three layouts re-solve. Films: 432×768 mp4 with a WebP poster, class `stage__card--film`.
-3. Rebuild both files — `python3 tools/build.py` writes `index.dev.html` (sheet + the four scripts inlined, assets
-   external) and `index.html` (the same document with every asset inlined as a data URI). It reports any external
-   ref it could not inline and any asset referenced but absent from `assets/`; `--check` does the same without
-   writing, for before a commit.
+3. Rebuild/check the source-based preview with `python3 tools/build.py` or `python3 tools/build.py --check`. The supplied production `index.html` is intentionally not overwritten; use `python3 tools/optimize_html.py --check` to validate its external media URLs.
 4. To let a chapter open a piece in the orbit, add `<p class="orbit-link mono"><a href="#orbit" data-orbit-open="<card-id>">…</a></p>`.
 
 ## QA
